@@ -1,0 +1,31 @@
+# The context is the repository root, so everything the image does not need is named here.
+.git
+.github
+android/
+infra/
+tests/
+README.md
+LICENSE
+CREDITS.md
+
+server/vendor/
+server/public/app/
+server/tests/
+server/phpunit.xml
+server/.phpunit.cache
+web/node_modules/
+web/e2e/
+web/test/
+web/test-results/
+
+# The image must never carry an environment of its own: a baked .env would win over the
+# container's real one.
+server/.env
+server/.env.*
+!server/.env.example
+server/storage/logs/*
+server/storage/framework/cache/data/*
+server/storage/framework/sessions/*
+server/storage/framework/views/*
+server/storage/benchmarks/*
+server/bootstrap/cache/*.php
