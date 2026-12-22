@@ -1,0 +1,17 @@
+<!doctype html>
+<html lang="en">
+	<head>
+		<meta charset="UTF-8" />
+		<meta name="viewport" content="width=device-width, initial-scale=1.0" />
+		<meta name="referrer" content="no-referrer" />
+		<title>Skein</title>
+		<!-- The Content-Security-Policy is injected HERE at build time by the `csp` plugin in
+		     vite.config.ts, not written inline, because the dev server serves an inline react-refresh
+		     preamble that `script-src 'self'` would block — and a CSP relaxed to `'unsafe-inline'` so
+		     that development works is not a CSP. -->
+	</head>
+	<body>
+		<div id="root"></div>
+		<script type="module" src="/src/main.tsx"></script>
+	</body>
+</html>

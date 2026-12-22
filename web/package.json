@@ -1,0 +1,39 @@
+{
+	"$schema": "https://www.schemastore.org/package.json",
+	"name": "skein-web",
+	"private": true,
+	"author": "Zaid Quraishi",
+	"type": "module",
+	"scripts": {
+		"dev": "vite",
+		"build": "tsc --noEmit && vite build",
+		"typecheck": "tsc --noEmit",
+		"lint": "biome ci .",
+		"format": "biome format --write .",
+		"test": "vitest run",
+		"test:watch": "vitest",
+		"test:e2e": "playwright test"
+	},
+	"dependencies": {
+		"@tanstack/react-virtual": "3.14.9",
+		"blurhash": "2.0.5",
+		"country-flag-emoji-polyfill": "0.1.10",
+		"idb": "8.0.3",
+		"qrcode.react": "4.2.0",
+		"react": "19.2.8",
+		"react-dom": "19.2.8"
+	},
+	"devDependencies": {
+		"@biomejs/biome": "2.5.8",
+		"@playwright/test": "1.62.1",
+		"@types/node": "26.2.0",
+		"@types/react": "19.2.18",
+		"@types/react-dom": "19.2.4",
+		"@vitejs/plugin-react": "6.0.5",
+		"fake-indexeddb": "6.2.5",
+		"happy-dom": "21.0.4",
+		"typescript": "5.9.3",
+		"vite": "8.2.6",
+		"vitest": "4.1.12"
+	}
+}

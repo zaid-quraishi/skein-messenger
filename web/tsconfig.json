@@ -1,0 +1,33 @@
+{
+	"compilerOptions": {
+		"target": "ES2022",
+		"lib": ["ES2022", "DOM", "DOM.Iterable"],
+		"module": "ESNext",
+		"moduleResolution": "bundler",
+		"jsx": "react-jsx",
+		// `node` is here for the two files that execute in Node rather than in the browser —
+		// vite.config.ts and test/setup.ts. Everything under src/ is browser code and uses no
+		// Node global.
+		// `node` is also what `e2e/` runs on: the Playwright gate's fixture shells out to
+		// artisan and reads the mail log, both of which are Node-side.
+		"types": ["vite/client", "node"],
+
+		"strict": true,
+		"noUncheckedIndexedAccess": true,
+		"noUnusedLocals": true,
+		"noUnusedParameters": true,
+		"noFallthroughCasesInSwitch": true,
+		"exactOptionalPropertyTypes": false,
+
+		"noEmit": true,
+		"skipLibCheck": true,
+		"isolatedModules": true,
+		"verbatimModuleSyntax": true,
+		"resolveJsonModule": true,
+		"allowImportingTsExtensions": true
+	},
+	// `e2e` and `playwright.config.ts` are here so `npm run typecheck` covers the gate too. A
+	// gate excluded from the typecheck is a gate that breaks silently the day a wire shape
+	// changes under it, which is precisely what it exists to catch.
+	"include": ["src", "test", "vite.config.ts", "e2e", "playwright.config.ts"]
+}
