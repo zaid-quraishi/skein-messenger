@@ -1,0 +1,73 @@
+
+<!-- shared composeResources -->
+
+<!-- The lock overlay -->
+<string name="app_lock_prompt">अपना ऐप लॉक पिन डालें</string>
+<string name="app_lock_wrong">पिन ग़लत है</string>
+<string name="app_lock_locked_for">%1$s बाद फिर कोशिश करें</string>
+<string name="app_lock_use_fingerprint">फ़िंगरप्रिंट इस्तेमाल करें</string>
+<string name="app_lock_forgot">पिन भूल गए?</string>
+<string name="app_lock_forgot_title">रीसेट करने के लिए साइन आउट करें?</string>
+<string name="app_lock_forgot_body">इससे आप इस डिवाइस पर साइन आउट हो जाएँगे और इसकी चैट की कॉपी हट जाएगी। दोबारा साइन इन करके उन्हें वापस पा लें।</string>
+<!-- The same Latin word as English, never the username. -->
+<string name="app_lock_forgot_prompt">पुष्टि करने के लिए RESET टाइप करें।</string>
+<string name="app_lock_forgot_confirm">साइन आउट करें</string>
+
+<!-- Settings > Privacy > App lock -->
+<string name="settings_app_lock">ऐप लॉक</string>
+<string name="settings_desc_app_lock">इस फ़ोन पर ऐप खोलने के लिए पिन पूछें</string>
+<string name="app_lock_not_two_step">यह पिन इस फ़ोन पर ऐप खोलता है। यह आपका दो-चरणीय पिन नहीं है, जो नए डिवाइस पर साइन इन करते समय पूछा जाता है।</string>
+<string name="app_lock_turn_on">ऐप लॉक चालू करें</string>
+<string name="app_lock_choose">एक पिन चुनें</string>
+<string name="app_lock_confirm">इसे दोबारा डालें</string>
+<string name="app_lock_current">अपना मौजूदा ऐप लॉक पिन डालें</string>
+<string name="app_lock_change">ऐप लॉक पिन बदलें</string>
+<string name="app_lock_turn_off">ऐप लॉक बंद करें</string>
+<string name="app_lock_must_differ">कोई अलग पिन चुनें</string>
+<string name="app_lock_recommend_pin">दो-चरणीय पिन भी चालू करें। तब इस फ़ोन पर दोबारा साइन इन करने के लिए सिर्फ़ आपका ईमेल काफ़ी नहीं होगा।</string>
+
+<!-- When to lock again -->
+<string name="app_lock_timeout_title">ऐप कब लॉक हो</string>
+<string name="app_lock_timeout_immediately">तुरंत</string>
+<string name="app_lock_timeout_1min">1 मिनट बाद</string>
+<string name="app_lock_timeout_5min">5 मिनट बाद</string>
+
+<!-- Fingerprint unlock -->
+<string name="app_lock_fingerprint">फ़िंगरप्रिंट से अनलॉक करें</string>
+<string name="app_lock_fingerprint_note">इस फ़ोन में सेव हर फ़िंगरप्रिंट ऐप खोल सकता है। कोई नया फ़िंगरप्रिंट जोड़ा गया, तो यह अपने-आप बंद हो जाएगा।</string>
+<string name="app_lock_fingerprint_unavailable">इसके लिए अपने फ़ोन की सेटिंग में एक फ़िंगरप्रिंट सेव करें।</string>
+<string name="app_lock_fingerprint_reset">इस फ़ोन में सेव फ़िंगरप्रिंट बदल गए, इसलिए फ़िंगरप्रिंट से अनलॉक बंद कर दिया गया।</string>
+
+<!-- The second PIN -->
+<string name="app_lock_second_add">एक दूसरा पिन जोड़ें</string>
+<string name="app_lock_second_explain">दूसरा पिन ऐप को आपकी किसी भी चैट के बिना खोलता है। जब आप उन्हें न दिखाना चाहें तब इसे डालें।</string>
+<string name="app_lock_second_change">दूसरा पिन बदलें</string>
+<string name="app_lock_second_remove">दूसरा पिन हटाएँ</string>
+<string name="app_lock_second_added_fingerprint">आपका फ़िंगरप्रिंट अब भी आपकी चैट खोलता है। इसे नीचे बदला जा सकता है।</string>
+<string name="app_lock_second_remove_fingerprint">आपका फ़िंगरप्रिंट ऐप को बिना चैट के खोलता है, इसलिए फ़िंगरप्रिंट से अनलॉक भी बंद हो जाएगा।</string>
+
+<!-- What a fingerprint opens -->
+<string name="app_lock_fingerprint_opens">फ़िंगरप्रिंट से क्या खुले</string>
+<string name="app_lock_fingerprint_opens_chats">आपकी चैट</string>
+<string name="app_lock_fingerprint_opens_empty">बिना चैट वाला ऐप</string>
+<string name="app_lock_fingerprint_opens_note">हर सेव फ़िंगरप्रिंट एक ही चीज़ खोलता है। अगर कोई आपसे ज़बरदस्ती सेंसर छुआ सकता है, तो बिना चैट वाला ऐप चुनें। तब सिर्फ़ आपका ऐप लॉक पिन आपकी चैट खोलेगा।</string>
+
+<!-- Added by the independent review. -->
+<string name="app_lock_mismatch">पिन मेल नहीं खाते</string>
+<string name="app_lock_changed">ऐप लॉक पिन बदल गया</string>
+<plurals name="app_lock_locked_seconds">
+    <item quantity="one">%1$d सेकंड बाद फिर कोशिश करें</item>
+    <item quantity="other">%1$d सेकंड बाद फिर कोशिश करें</item>
+</plurals>
+<plurals name="app_lock_locked_minutes">
+    <item quantity="one">%1$d मिनट बाद फिर कोशिश करें</item>
+    <item quantity="other">%1$d मिनट बाद फिर कोशिश करें</item>
+</plurals>
+
+<!-- androidApp res -->
+
+<!-- The system fingerprint prompt -->
+<string name="app_lock_bio_title">ऐप खोलें</string>
+<string name="app_lock_bio_use_pin">पिन का उपयोग करें</string>
+<string name="app_lock_bio_enable_title">फ़िंगरप्रिंट से अनलॉक चालू करें</string>
+<string name="app_lock_bio_cancel">रद्द करें</string>

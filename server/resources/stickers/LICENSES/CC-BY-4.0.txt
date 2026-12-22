@@ -1,0 +1,14 @@
+CC BY 4.0 -- Noto Emoji Animation
+
+Noto Emoji Animation (c) Google, https://googlefonts.github.io/noto-emoji-animation/,
+licensed under the Creative Commons Attribution 4.0 International License
+(CC BY 4.0): https://creativecommons.org/licenses/by/4.0/
+
+Provided as is, with no warranties of any kind.
+
+The animated-emoji site's FAQ, read 2026-09-21, answers the commercial-use question:
+"Animated Noto Emoji is licensed under CC BY 4.0." and lists the available file types:
+".json and 512x512 .avif, .webp, and .gif are available."
+
+Modified by Skein: re-encoded to WebP, every second frame kept, loop start moved to each
+animation's rest pose.

@@ -1,0 +1,22 @@
+{
+	"$comment": "One unit and one set of limits for both clients. Sizes are SI: kB and MB of 1000, as Android's own Formatter has read files since Android 8. Below 1000 bytes the count in B; below 1 MB whole kB, rounded down; from 1 MB one decimal, rounded down. The per-kind caps are round in that unit, and the server's config/skein.php media.caps holds the same numbers. The Kotlin FormatBytesTest and the web's media-sizes test both read THIS file; neither keeps a copy.",
+	"caps": {
+		"image": 10000000,
+		"video": 25000000,
+		"document": 25000000,
+		"voice": 3000000
+	},
+	"cases": [
+		{ "bytes": 0, "text": "0 B" },
+		{ "bytes": 999, "text": "999 B" },
+		{ "bytes": 1000, "text": "1 kB" },
+		{ "bytes": 842000, "text": "842 kB" },
+		{ "bytes": 999999, "text": "999 kB" },
+		{ "bytes": 1000000, "text": "1.0 MB" },
+		{ "bytes": 1499999, "text": "1.4 MB" },
+		{ "bytes": 5000000, "text": "5.0 MB" },
+		{ "bytes": 10000000, "text": "10.0 MB" },
+		{ "bytes": 25000000, "text": "25.0 MB" },
+		{ "bytes": 35700000, "text": "35.7 MB" }
+	]
+}

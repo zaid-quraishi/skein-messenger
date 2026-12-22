@@ -1,0 +1,709 @@
+{
+	"$schema": "./formatting.schema.json",
+	"cases": [
+		{
+			"input": "",
+			"runs": [],
+			"why": "An empty body (an attachment with no caption) parses to no runs at all."
+		},
+		{
+			"input": "hello there",
+			"runs": [
+				{
+					"text": "hello there"
+				}
+			],
+			"why": "Text with no marker is one run and is returned unchanged."
+		},
+		{
+			"input": "*bold*",
+			"runs": [
+				{
+					"text": "bold",
+					"bold": true
+				}
+			],
+			"why": "Bold alone: the whole body is one span."
+		},
+		{
+			"input": "_italic_",
+			"runs": [
+				{
+					"text": "italic",
+					"italic": true
+				}
+			],
+			"why": "Italic alone."
+		},
+		{
+			"input": "~gone~",
+			"runs": [
+				{
+					"text": "gone",
+					"strike": true
+				}
+			],
+			"why": "Strikethrough alone."
+		},
+		{
+			"input": "`mono`",
+			"runs": [
+				{
+					"text": "mono",
+					"mono": true
+				}
+			],
+			"why": "Monospace alone; its content is verbatim."
+		},
+		{
+			"input": "*start* of the line",
+			"runs": [
+				{
+					"text": "start",
+					"bold": true
+				},
+				{
+					"text": " of the line"
+				}
+			],
+			"why": "A span at the start of the body: start-of-text is an opening flank."
+		},
+		{
+			"input": "end of the ~line~",
+			"runs": [
+				{
+					"text": "end of the "
+				},
+				{
+					"text": "line",
+					"strike": true
+				}
+			],
+			"why": "A span at the end of the body: end-of-text is a closing flank."
+		},
+		{
+			"input": "a `mono` b",
+			"runs": [
+				{
+					"text": "a "
+				},
+				{
+					"text": "mono",
+					"mono": true
+				},
+				{
+					"text": " b"
+				}
+			],
+			"why": "A span in the middle, whitespace on both flanks."
+		},
+		{
+			"input": "*_both_*",
+			"runs": [
+				{
+					"text": "both",
+					"bold": true,
+					"italic": true
+				}
+			],
+			"why": "Bold outside italic: the markers flank each other, which both sets allow."
+		},
+		{
+			"input": "_*both*_",
+			"runs": [
+				{
+					"text": "both",
+					"bold": true,
+					"italic": true
+				}
+			],
+			"why": "The same pair the other way round nests identically."
+		},
+		{
+			"input": "~*struck bold*~",
+			"runs": [
+				{
+					"text": "struck bold",
+					"bold": true,
+					"strike": true
+				}
+			],
+			"why": "Strike outside bold."
+		},
+		{
+			"input": "~_*all three*_~",
+			"runs": [
+				{
+					"text": "all three",
+					"bold": true,
+					"italic": true,
+					"strike": true
+				}
+			],
+			"why": "Bold, italic and strike may all be active at once (D-NEST)."
+		},
+		{
+			"input": "*bold _and italic_ here*",
+			"runs": [
+				{
+					"text": "bold ",
+					"bold": true
+				},
+				{
+					"text": "and italic",
+					"bold": true,
+					"italic": true
+				},
+				{
+					"text": " here",
+					"bold": true
+				}
+			],
+			"why": "A nested span splits the outer span into three runs."
+		},
+		{
+			"input": "*a *b* c*",
+			"runs": [
+				{
+					"text": "a *b",
+					"bold": true
+				},
+				{
+					"text": " c*"
+				}
+			],
+			"why": "A style already open does not re-open: the first valid closer ends the span and the rest is literal."
+		},
+		{
+			"input": "*a _b* c_",
+			"runs": [
+				{
+					"text": "a _b",
+					"bold": true
+				},
+				{
+					"text": " c_"
+				}
+			],
+			"why": "Crossed spans do not nest: the outer span takes the first valid closer and the inner markers stay literal."
+		},
+		{
+			"input": "*bold",
+			"runs": [
+				{
+					"text": "*bold"
+				}
+			],
+			"why": "An unmatched bold marker is literal text."
+		},
+		{
+			"input": "italic_",
+			"runs": [
+				{
+					"text": "italic_"
+				}
+			],
+			"why": "An unmatched italic marker is literal text."
+		},
+		{
+			"input": "~half",
+			"runs": [
+				{
+					"text": "~half"
+				}
+			],
+			"why": "An unmatched strike marker is literal text."
+		},
+		{
+			"input": "`open",
+			"runs": [
+				{
+					"text": "`open"
+				}
+			],
+			"why": "An unmatched monospace marker is literal text."
+		},
+		{
+			"input": "*_*",
+			"runs": [
+				{
+					"text": "_",
+					"bold": true
+				}
+			],
+			"why": "The inner marker has no closer inside the span, so it stays as typed inside a bold run."
+		},
+		{
+			"input": "**not bold**",
+			"runs": [
+				{
+					"text": "**not bold**"
+				}
+			],
+			"why": "A marker touching another of the same character is literal (D-DOUBLE), so `**` never styles."
+		},
+		{
+			"input": "*a**b*",
+			"runs": [
+				{
+					"text": "a**b",
+					"bold": true
+				}
+			],
+			"why": "The doubled pair inside is literal, so the outer pair still styles."
+		},
+		{
+			"input": "**a*",
+			"runs": [
+				{
+					"text": "**a*"
+				}
+			],
+			"why": "D-DOUBLE's OPENING half, alone: drop it and the leading `*` opens against the last one, so the body renders bold with a stray asterisk instead of as typed."
+		},
+		{
+			"input": "* not bold *",
+			"runs": [
+				{
+					"text": "* not bold *"
+				}
+			],
+			"why": "An opener needs a non-space after it and a closer needs a non-space before it."
+		},
+		{
+			"input": "2*3",
+			"runs": [
+				{
+					"text": "2*3"
+				}
+			],
+			"why": "Arithmetic survives: a marker inside a word neither opens nor closes."
+		},
+		{
+			"input": "*done* and 2*3",
+			"runs": [
+				{
+					"text": "done",
+					"bold": true
+				},
+				{
+					"text": " and 2*3"
+				}
+			],
+			"why": "The preview case: `plain()` of this is `done and 2*3`."
+		},
+		{
+			"input": "snake_case _italic_",
+			"runs": [
+				{
+					"text": "snake_case "
+				},
+				{
+					"text": "italic",
+					"italic": true
+				}
+			],
+			"why": "An underscore inside a word is text; the same character after a space still opens."
+		},
+		{
+			"input": "_snake_case_",
+			"runs": [
+				{
+					"text": "snake_case",
+					"italic": true
+				}
+			],
+			"why": "The first valid closer wins, and the interior underscore is not one (a letter follows it)."
+		},
+		{
+			"input": "~a~b~",
+			"runs": [
+				{
+					"text": "a~b",
+					"strike": true
+				}
+			],
+			"why": "Same rule for strike: the interior marker is not a valid closer, the last one is."
+		},
+		{
+			"input": "*a*, *b*!",
+			"runs": [
+				{
+					"text": "a",
+					"bold": true
+				},
+				{
+					"text": ", "
+				},
+				{
+					"text": "b",
+					"bold": true
+				},
+				{
+					"text": "!"
+				}
+			],
+			"why": "Punctuation after a closer is a closing flank, so two spans in one sentence both style."
+		},
+		{
+			"input": "(*bold*)",
+			"runs": [
+				{
+					"text": "("
+				},
+				{
+					"text": "bold",
+					"bold": true
+				},
+				{
+					"text": ")"
+				}
+			],
+			"why": "Brackets flank: `(` opens, `)` closes."
+		},
+		{
+			"input": "\"*bold*\"",
+			"runs": [
+				{
+					"text": "\""
+				},
+				{
+					"text": "bold",
+					"bold": true
+				},
+				{
+					"text": "\""
+				}
+			],
+			"why": "Quotes flank on both sides."
+		},
+		{
+			"input": "*bold*_italic_",
+			"runs": [
+				{
+					"text": "bold",
+					"bold": true
+				},
+				{
+					"text": "italic",
+					"italic": true
+				}
+			],
+			"why": "Two spans may touch: each marker character is in both flank sets."
+		},
+		{
+			"input": "a\u00a0*bold*\u00a0b",
+			"runs": [
+				{
+					"text": "a\u00a0"
+				},
+				{
+					"text": "bold",
+					"bold": true
+				},
+				{
+					"text": "\u00a0b"
+				}
+			],
+			"why": "A no-break space counts as whitespace (Java's isWhitespace does not — hence the written set)."
+		},
+		{
+			"input": "*bold\nnot*",
+			"runs": [
+				{
+					"text": "*bold\nnot*"
+				}
+			],
+			"why": "A span may not contain a line break, so both markers stay literal."
+		},
+		{
+			"input": "*bold*\n*also*",
+			"runs": [
+				{
+					"text": "bold",
+					"bold": true
+				},
+				{
+					"text": "\n"
+				},
+				{
+					"text": "also",
+					"bold": true
+				}
+			],
+			"why": "Two spans on two lines each close on their own line."
+		},
+		{
+			"input": "`*not bold*`",
+			"runs": [
+				{
+					"text": "*not bold*",
+					"mono": true
+				}
+			],
+			"why": "Inside monospace every other marker is literal."
+		},
+		{
+			"input": "*a `b` c*",
+			"runs": [
+				{
+					"text": "a `b` c",
+					"bold": true
+				}
+			],
+			"why": "Monospace is nested in nothing: inside a span its backticks are literal."
+		},
+		{
+			"input": "`a_b` and _c_",
+			"runs": [
+				{
+					"text": "a_b",
+					"mono": true
+				},
+				{
+					"text": " and "
+				},
+				{
+					"text": "c",
+					"italic": true
+				}
+			],
+			"why": "The opacity ends at the closing backtick; the next span parses normally."
+		},
+		{
+			"input": "https://ex.com/a_b_c",
+			"runs": [
+				{
+					"text": "https://ex.com/a_b_c"
+				}
+			],
+			"why": "Underscores inside a URL never open or close (the URL-opaque rule's reason for existing)."
+		},
+		{
+			"input": "see https://ex.com/x*y*z now",
+			"runs": [
+				{
+					"text": "see https://ex.com/x*y*z now"
+				}
+			],
+			"why": "A whole marker pair inside a URL is still text."
+		},
+		{
+			"input": "HTTPS://EX.COM/A_B",
+			"runs": [
+				{
+					"text": "HTTPS://EX.COM/A_B"
+				}
+			],
+			"why": "The scheme match is case-insensitive, as on the server."
+		},
+		{
+			"input": "http\u017f://ex.com/(_a_)",
+			"runs": [
+				{
+					"text": "http\u017f://ex.com/("
+				},
+				{
+					"text": "a",
+					"italic": true
+				},
+				{
+					"text": ")"
+				}
+			],
+			"why": "The scheme fold is ASCII ONLY: U+017F LATIN SMALL LETTER LONG S is not an `s`, so this is no URL and the pair inside the bracket styles. A runtime's own case-insensitive compare says otherwise on the JVM and would make one client opaque here (D-SCHEME-CASE)."
+		},
+		{
+			"input": "https://ex.com/(*a*)",
+			"runs": [
+				{
+					"text": "https://ex.com/(*a*)"
+				}
+			],
+			"why": "URL opacity, alone: a bracket INSIDE a URL is an opening flank, so without the opaque rule part of a link silently bolds and loses two characters."
+		},
+		{
+			"input": "*https://ex.com/x*",
+			"runs": [
+				{
+					"text": "https://ex.com/x",
+					"bold": true
+				}
+			],
+			"why": "A trailing marker is trimmed back out of the URL run, so a bolded URL closes."
+		},
+		{
+			"input": "*see https://ex.com/x.*",
+			"runs": [
+				{
+					"text": "see https://ex.com/x.",
+					"bold": true
+				}
+			],
+			"why": "Trailing punctuation and a trailing marker both come back out of the URL run."
+		},
+		{
+			"input": "`https://ex.com/x`",
+			"runs": [
+				{
+					"text": "https://ex.com/x",
+					"mono": true
+				}
+			],
+			"why": "The same trim hands the closing backtick back, so a URL in monospace closes."
+		},
+		{
+			"input": "https://ex.com/\u202e(_a_)",
+			"runs": [
+				{
+					"text": "https://ex.com/\u202e("
+				},
+				{
+					"text": "a",
+					"italic": true
+				},
+				{
+					"text": ")"
+				}
+			],
+			"why": "A bidi control ends a URL run, as whitespace does (D-URL-BIDI): a U+202E RIGHT-TO-LEFT OVERRIDE inside a link would reverse the rest of it on screen while a tap opened what it really says. The run stops before the control, so the pair after it styles."
+		},
+		{
+			"input": "https://ex.com/\u200e(_a_)",
+			"runs": [
+				{
+					"text": "https://ex.com/\u200e("
+				},
+				{
+					"text": "a",
+					"italic": true
+				},
+				{
+					"text": ")"
+				}
+			],
+			"why": "The bidi stop set starts at U+200E LEFT-TO-RIGHT MARK (D-URL-BIDI): the two marks, U+202A to U+202E and U+2066 to U+2069."
+		},
+		{
+			"input": "https://ex.com/\u2069(_a_)",
+			"runs": [
+				{
+					"text": "https://ex.com/\u2069("
+				},
+				{
+					"text": "a",
+					"italic": true
+				},
+				{
+					"text": ")"
+				}
+			],
+			"why": "The bidi stop set ends at U+2069 POP DIRECTIONAL ISOLATE (D-URL-BIDI)."
+		},
+		{
+			"input": "hi @asha_b there",
+			"runs": [
+				{
+					"text": "hi @asha_b there"
+				}
+			],
+			"why": "An underscore inside a handle is flanked by letters, so no rule about mentions is needed."
+		},
+		{
+			"input": "@asha_b_c",
+			"runs": [
+				{
+					"text": "@asha_b_c"
+				}
+			],
+			"why": "Two underscores inside a handle, same reason; the handle reaches the mention pass whole."
+		},
+		{
+			"input": "_@asha_",
+			"runs": [
+				{
+					"text": "@asha",
+					"italic": true
+				}
+			],
+			"why": "A handle may be wrapped: the mention pass styles the run the formatting pass produced."
+		},
+		{
+			"input": "*hi @asha*",
+			"runs": [
+				{
+					"text": "hi @asha",
+					"bold": true
+				}
+			],
+			"why": "A mention inside a span is both bold and mention-styled (the two passes compose)."
+		},
+		{
+			"input": "@asha*",
+			"runs": [
+				{
+					"text": "@asha*"
+				}
+			],
+			"why": "A marker after a handle with no opener is literal, so nothing is eaten off a handle."
+		},
+		{
+			"input": "*नमस्ते*।",
+			"runs": [
+				{
+					"text": "नमस्ते",
+					"bold": true
+				},
+				{
+					"text": "।"
+				}
+			],
+			"why": "Hindi: the danda is a closing flank, so a bolded word before one still closes."
+		},
+		{
+			"input": "*🎉*",
+			"runs": [
+				{
+					"text": "🎉",
+					"bold": true
+				}
+			],
+			"why": "An emoji is an ordinary non-space code point on both flanks."
+		},
+		{
+			"input": "*done 👍🏽*",
+			"runs": [
+				{
+					"text": "done 👍🏽",
+					"bold": true
+				}
+			],
+			"why": "Flanking is per code point: the skin-tone modifier before the closer is non-space."
+		},
+		{
+			"input": "🎉*bold*🎉",
+			"runs": [
+				{
+					"text": "🎉*bold*🎉"
+				}
+			],
+			"why": "Accepted quirk (D-EMOJI): an emoji is not an opening flank, so this stays literal."
+		},
+		{
+			"input": "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa *bold* bbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbb",
+			"runs": [
+				{
+					"text": "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa "
+				},
+				{
+					"text": "bold",
+					"bold": true
+				},
+				{
+					"text": " bbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbb"
+				}
+			],
+			"why": "A 4,000-code-point body: the parser is single-pass and this is the timing test's input."
+		}
+	]
+}

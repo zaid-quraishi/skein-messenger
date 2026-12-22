@@ -1,0 +1,66 @@
+{
+	"packs": [
+		{
+			"key": "fixture-animated",
+			"title": "Fixture Animated",
+			"attribution": "Fixture Animated Pack -- test fixture only, not a real credit.",
+			"license_url": "https://example.invalid/fixture-animated-licence",
+			"license_text": null,
+			"stickers": [
+				{
+					"slug": "fixture-grin",
+					"emoji": "😀",
+					"animated": true,
+					"file": "animated/fixture-grin.webp",
+					"thumb": "animated/fixture-grin.t.webp",
+					"width": 48,
+					"height": 48,
+					"sha256": "afff40a9bd68978eca74dfc1e7b475f999326405de0797032331e19c3907a94a",
+					"thumb_sha256": "937a09f684f121facebe8b4738c96068c2e182f2e5cb8a001d9db41fc3ce2702"
+				},
+				{
+					"slug": "fixture-clap",
+					"emoji": "👏",
+					"animated": true,
+					"file": "animated/fixture-clap.webp",
+					"thumb": "animated/fixture-clap.t.webp",
+					"width": 48,
+					"height": 48,
+					"sha256": "a4f9bf13291495a4a30f8ee1263999e8199ae0ea7b5da123f4c96b8ff1d2de03",
+					"thumb_sha256": "dac48f9214a1823b86bd78bb298161cebbcad6858739693f7f9d21be776417ce"
+				}
+			]
+		},
+		{
+			"key": "fixture-still",
+			"title": "Fixture Still",
+			"attribution": "Fixture Still Pack -- test fixture only, not a real credit.",
+			"license_url": "https://example.invalid/fixture-still-licence",
+			"license_text": "FIXTURE LICENCE TEXT -- not a real licence, test fixture only.",
+			"stickers": [
+				{
+					"slug": "fixture-star",
+					"emoji": "⭐",
+					"animated": false,
+					"file": "still/fixture-star.png",
+					"thumb": "still/fixture-star.t.png",
+					"width": 48,
+					"height": 48,
+					"sha256": "fcaeb038f50d3a50ed3d5e60e8add4144746e2873d94fe5ae0efd576d6153471",
+					"thumb_sha256": "5079a376da5e193318530906a41fe835f2ca2820e6302b5a5d997e2b683a390a"
+				},
+				{
+					"slug": "fixture-moon",
+					"emoji": "🌙",
+					"animated": false,
+					"file": "still/fixture-moon.png",
+					"thumb": "still/fixture-moon.t.png",
+					"width": 48,
+					"height": 48,
+					"sha256": "a058cd217174d06e323eae8ed7a90419c6c2da8faf61dd770558aedb3f65e1ce",
+					"thumb_sha256": "be43df405f2dffe60528568e92697c34f29461116a895cc25c4f76136bb1a26e"
+				}
+			]
+		}
+	]
+}

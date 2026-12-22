@@ -1,0 +1,71 @@
+{
+	"$schema": "https://json-schema.org/draft/2020-12/schema",
+	"$id": "https://skein.example/schemas/formatting-fixture.json",
+	"title": "Inline formatting fixture",
+	"description": "The shared contract between the Android and web formatting parsers. Neither parser may pass a case by recognising its input.",
+	"type": "object",
+	"required": ["cases"],
+	"additionalProperties": false,
+	"properties": {
+		"$schema": {
+			"description": "Pointer to this file, so an editor validates the fixture as it is written.",
+			"type": "string"
+		},
+		"cases": {
+			"description": "Every case both parsers must reproduce exactly. The count is asserted against a hand-written constant in each client's test — the census pattern — so a case added on one side reddens the other.",
+			"type": "array",
+			"minItems": 1,
+			"items": { "$ref": "#/$defs/case" }
+		}
+	},
+	"$defs": {
+		"case": {
+			"description": "One input and the exact run list both parsers produce for it.",
+			"type": "object",
+			"required": ["input", "runs", "why"],
+			"additionalProperties": false,
+			"properties": {
+				"input": {
+					"description": "A message body, exactly as a user would type it.",
+					"type": "string"
+				},
+				"runs": {
+					"description": "The parser's output, in document order. Concatenating every text gives plain(input). Empty for an empty body.",
+					"type": "array",
+					"items": { "$ref": "#/$defs/run" }
+				},
+				"why": {
+					"description": "One line saying which rule this case pins. It is also the label a failing assertion prints.",
+					"type": "string",
+					"minLength": 1
+				}
+			}
+		},
+		"run": {
+			"description": "A maximal stretch of text carrying one set of styles. Neighbouring runs never share a style set, and no run is empty.",
+			"type": "object",
+			"required": ["text"],
+			"additionalProperties": false,
+			"properties": {
+				"text": { "type": "string", "minLength": 1 },
+				"bold": { "const": true },
+				"italic": { "const": true },
+				"strike": { "const": true },
+				"mono": { "const": true }
+			},
+			"not": {
+				"description": "Monospace nests nothing and is nested in nothing, so a mono run can carry no other style.",
+				"allOf": [
+					{ "required": ["mono"] },
+					{
+						"anyOf": [
+							{ "required": ["bold"] },
+							{ "required": ["italic"] },
+							{ "required": ["strike"] }
+						]
+					}
+				]
+			}
+		}
+	}
+}

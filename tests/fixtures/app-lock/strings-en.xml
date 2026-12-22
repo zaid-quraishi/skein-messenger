@@ -1,0 +1,99 @@
+<!-- - The word is PIN. Never "passcode", in any string, in any locale.
+     - The app-lock PIN is never a bare "PIN" where it could be read as the Two-step PIN: it is
+       "app lock PIN", or it sits on the App lock page. The Two-step PIN's own strings
+       (section_two_step_pin, two_step_pin_*, auth_pin_*) are NOT touched and NOT reused here.
+     - The decoy is NEVER named. No "decoy", "hidden", or "duress" anywhere, in any locale. -->
+
+<!-- shared composeResources -->
+
+<!-- The lock overlay. Identical in every state and for every fingerprint setting. -->
+<string name="app_lock_prompt">Enter your app lock PIN</string>
+<string name="app_lock_wrong">Incorrect PIN</string>
+<string name="app_lock_locked_for">Try again in %1$s</string>
+<!-- Content description of the overlay button that reopens the system fingerprint prompt. -->
+<string name="app_lock_use_fingerprint">Use fingerprint</string>
+<string name="app_lock_forgot">Forgot PIN?</string>
+<string name="app_lock_forgot_title">Sign out to reset?</string>
+<string name="app_lock_forgot_body">This signs you out on this device and removes its copy of your chats. Sign in again to get them back.</string>
+<!-- A fixed Latin word in both locales, never the username: the lock screen shows no account
+     detail. Both locales type the same word. -->
+<string name="app_lock_forgot_prompt">Type RESET to confirm.</string>
+<string name="app_lock_forgot_confirm">Sign out</string>
+
+<!-- Settings > Privacy > App lock. Both sessions. -->
+<string name="settings_app_lock">App lock</string>
+<string name="settings_desc_app_lock">Ask for a PIN to open the app on this phone</string>
+<!-- The line that keeps the two PINs apart. First line of the App lock page. -->
+<string name="app_lock_not_two_step">This PIN opens the app on this phone. It is not your Two-step PIN, which is asked when you sign in on a new device.</string>
+<string name="app_lock_turn_on">Turn on app lock</string>
+<string name="app_lock_choose">Choose a PIN</string>
+<string name="app_lock_confirm">Enter it again</string>
+<string name="app_lock_current">Enter your current app lock PIN</string>
+<string name="app_lock_change">Change app lock PIN</string>
+<string name="app_lock_turn_off">Turn off app lock</string>
+<string name="app_lock_must_differ">Choose a different PIN</string>
+<!-- Says what the Two-step PIN actually does. "Forgot PIN?" signs out, and signing back in needs
+     only the email unless the Two-step PIN is on. A line of text on the page while the Two-step
+     PIN is off, never a prompt. -->
+<string name="app_lock_recommend_pin">Turn on the Two-step PIN too. Then signing back in on this phone needs more than your email.</string>
+
+<!-- When to lock again. One handset value for both sessions. -->
+<string name="app_lock_timeout_title">Lock the app</string>
+<string name="app_lock_timeout_immediately">Immediately</string>
+<string name="app_lock_timeout_1min">After 1 minute</string>
+<string name="app_lock_timeout_5min">After 5 minutes</string>
+
+<!-- Fingerprint unlock. Both sessions. Off by default, offered once a PIN exists. -->
+<string name="app_lock_fingerprint">Unlock with fingerprint</string>
+<string name="app_lock_fingerprint_note">Every fingerprint saved on this phone can open the app. If a new one is added, this turns itself off.</string>
+<!-- The row, disabled, on a phone that has a strong-biometric sensor but nothing saved
+     (chat-lock's pattern). A phone with no such sensor omits the row instead, because this line
+     would be false there. -->
+<string name="app_lock_fingerprint_unavailable">Save a fingerprint in your phone settings to use this.</string>
+<!-- Shown on the App lock page, in either session, after the key was invalidated: a fingerprint
+     added, all removed, or the screen lock turned off. Worded to be true for all three. -->
+<string name="app_lock_fingerprint_reset">The fingerprints saved on this phone changed, so fingerprint unlock was turned off.</string>
+
+<!-- The second PIN. Described by what it does, never named. Real-session page only. -->
+<string name="app_lock_second_add">Add a second PIN</string>
+<string name="app_lock_second_explain">A second PIN opens the app with none of your chats. Enter it when you would rather not show them.</string>
+<string name="app_lock_second_change">Change the second PIN</string>
+<string name="app_lock_second_remove">Remove the second PIN</string>
+<!-- Ends "Add a second PIN" when fingerprint unlock is on and opens the chats. "Below" is the
+     Fingerprint opens row, which appears once the second PIN exists. -->
+<string name="app_lock_second_added_fingerprint">Your fingerprint still opens your chats. You can change that below.</string>
+<!-- Added to the removal confirmation when the fingerprint opens the app with no chats: the
+     finger is turned off, never moved to the chats. -->
+<string name="app_lock_second_remove_fingerprint">Your fingerprint opens the app with no chats, so fingerprint unlock will turn off too.</string>
+
+<!-- What a fingerprint opens. Real-session page only, shown while fingerprint unlock is on and a
+     second PIN is set. Default: Your chats. -->
+<string name="app_lock_fingerprint_opens">Fingerprint opens</string>
+<string name="app_lock_fingerprint_opens_chats">Your chats</string>
+<string name="app_lock_fingerprint_opens_empty">The app with no chats</string>
+<string name="app_lock_fingerprint_opens_note">Every saved fingerprint opens the same thing. If someone could make you touch the sensor, choose the app with no chats. Then only your app lock PIN opens your chats.</string>
+
+<!-- Added by the independent review. Shared composeResources, both sessions alike. The lockout
+     announcement is what TalkBack reads, once, when a lockout starts: a duration, never a clock
+     time ("0:30" is read as a time of day). -->
+<string name="app_lock_mismatch">The PINs don't match</string>
+<string name="app_lock_changed">App lock PIN changed</string>
+<plurals name="app_lock_locked_seconds">
+    <item quantity="one">Try again in %1$d second</item>
+    <item quantity="other">Try again in %1$d seconds</item>
+</plurals>
+<plurals name="app_lock_locked_minutes">
+    <item quantity="one">Try again in %1$d minute</item>
+    <item quantity="other">Try again in %1$d minutes</item>
+</plurals>
+
+<!-- androidApp res -->
+
+<!-- The system fingerprint prompt (BiometricPrompt), built in AndroidAppLockBiometric. The lock
+     screen's prompt is the same for every fingerprint setting. Its only alternative is the app's
+     own PIN field: no screen-lock fallback. -->
+<string name="app_lock_bio_title">Open the app</string>
+<string name="app_lock_bio_use_pin">Use PIN</string>
+<!-- The prompt that turns fingerprint unlock on, from the App lock page. -->
+<string name="app_lock_bio_enable_title">Turn on fingerprint unlock</string>
+<string name="app_lock_bio_cancel">Cancel</string>

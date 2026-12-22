@@ -1,0 +1,98 @@
+{
+	"cases": [
+		{
+			"username": "1780000000:u7",
+			"credential": "hmac",
+			"uris": [
+				"stun:turn.skein.example:3478",
+				"turn:turn.skein.example:3478?transport=udp"
+			],
+			"usable": true,
+			"why": "The ordinary answer: a turn: relay with the credentials to allocate on it, beside the STUN server the same endpoint always returns."
+		},
+		{
+			"username": "1780000000:u7",
+			"credential": "hmac",
+			"uris": ["turn:turn.skein.example:3478?transport=udp"],
+			"usable": true,
+			"why": "The relay alone is enough; the STUN server is not part of the decision."
+		},
+		{
+			"username": "1780000000:u7",
+			"credential": "hmac",
+			"uris": ["turns:turn.skein.example:5349?transport=tcp"],
+			"usable": true,
+			"why": "turns: is the TLS form of the same server and relays exactly as much. The day the endpoint is fronted by TLS, a client that missed this would refuse every call with the setting on."
+		},
+		{
+			"username": "1780000000:u7",
+			"credential": "hmac",
+			"uris": ["TURN:turn.skein.example:3478"],
+			"usable": true,
+			"why": "URI schemes are case-insensitive (RFC 3986 section 3.1). A privacy switch must not hinge on which case this server happens to emit today."
+		},
+		{
+			"username": "1780000000:u7",
+			"credential": "hmac",
+			"uris": ["TURNS:turn.skein.example:5349"],
+			"usable": true,
+			"why": "The same, over TLS."
+		},
+		{
+			"username": "1780000000:u7",
+			"credential": "hmac",
+			"uris": ["stun:turn.skein.example:3478"],
+			"usable": false,
+			"why": "STUN only tells you your own address and forwards nothing. A 200 carrying nothing else is the relay being unavailable, however successful the request looked."
+		},
+		{
+			"username": "1780000000:u7",
+			"credential": "hmac",
+			"uris": [],
+			"usable": false,
+			"why": "No server at all. An empty ICE list under a relay-only policy gathers nothing; under no policy it is a direct call, which is what the setting exists to prevent."
+		},
+		{
+			"username": "1780000000:u7",
+			"credential": "hmac",
+			"uris": ["stunturn:turn.skein.example:3478"],
+			"usable": false,
+			"why": "The scheme is matched as a scheme, not as a substring: a URI that merely CONTAINS turn is not a turn: URI."
+		},
+		{
+			"username": "",
+			"credential": "hmac",
+			"uris": ["turn:turn.skein.example:3478?transport=udp"],
+			"usable": false,
+			"why": "A relay with no username cannot be allocated on. The client would accept the server, have the allocation refused, gather no candidate under a relay-only policy, and leave the call ringing until it timed out; ending at once with the reason is the honest form of the same outcome."
+		},
+		{
+			"username": "1780000000:u7",
+			"credential": "",
+			"uris": ["turn:turn.skein.example:3478?transport=udp"],
+			"usable": false,
+			"why": "The same, with the password missing — a mis-set coturn secret answers exactly like this."
+		},
+		{
+			"username": "   ",
+			"credential": "hmac",
+			"uris": ["turn:turn.skein.example:3478?transport=udp"],
+			"usable": false,
+			"why": "Blank, not merely empty: a username of three spaces is not a username, and the two clients agree on that word (Kotlin isNullOrBlank, TypeScript trim)."
+		},
+		{
+			"username": "1780000000:u7",
+			"credential": "\t",
+			"uris": ["turn:turn.skein.example:3478?transport=udp"],
+			"usable": false,
+			"why": "The same for the password, and with the other whitespace character a hand-edited env file produces."
+		},
+		{
+			"username": "",
+			"credential": "",
+			"uris": ["stun:turn.skein.example:3478"],
+			"usable": false,
+			"why": "Both halves missing at once, which is what an unconfigured coturn actually returns when it returns anything."
+		}
+	]
+}
