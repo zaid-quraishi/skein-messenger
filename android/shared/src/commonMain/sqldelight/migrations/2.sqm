@@ -1,0 +1,21 @@
+CREATE TABLE attachment (
+    local_id    TEXT    NOT NULL PRIMARY KEY,
+    server_id   TEXT,
+    kind        TEXT    NOT NULL,
+    mime        TEXT    NOT NULL,
+    size        INTEGER NOT NULL,
+    width       INTEGER,
+    height      INTEGER,
+    duration_ms INTEGER,
+    blurhash    TEXT,
+    evicted     INTEGER NOT NULL DEFAULT 0,
+    local_path  TEXT,
+    thumb_path  TEXT
+);
+
+CREATE UNIQUE INDEX attachment_server_id ON attachment(server_id) WHERE server_id IS NOT NULL;
+
+-- Added last, matching `ALTER TABLE … ADD COLUMN`'s physical position: SQLite appends the new
+-- column after every existing one, so `Message.sq`'s `CREATE TABLE` must declare it last too or
+-- `verifyMigrations` fails the build on a column-order mismatch.
+ALTER TABLE message ADD COLUMN attachment_local_id TEXT;

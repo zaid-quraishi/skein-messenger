@@ -1,0 +1,10 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <!-- API 31+: the platform splash. The thread draws itself on in splash_draw_ms (under the
+         1,000ms the guidance allows), and "Skein" sits below it as the branding image. -->
+    <style name="Theme.Skein.Splash" parent="Base.Theme.Skein.Splash">
+        <item name="windowSplashScreenAnimatedIcon">@drawable/splash_mark_animated</item>
+        <item name="windowSplashScreenAnimationDuration">@integer/splash_draw_ms</item>
+        <item name="android:windowSplashScreenBrandingImage">@drawable/splash_wordmark</item>
+    </style>
+</resources>

@@ -1,0 +1,32 @@
+-- The emoji panel's two recents. Both are LIST PRODUCERS under the chat-lock rule, "enforce
+-- where the lists are produced": the locked conversations are excluded here (`:locked`), and so
+-- are conversations still in request state, whose GIFs a stranger sent and the user has not
+-- accepted; `PanelRecents` empties both under the decoy.
+
+-- Sent and received GIFs: animated, framed (a frameless one is a keyboard sticker),
+-- acknowledged (a derive names the source's server id) and live.
+recentGifs:
+SELECT a.local_id, a.local_path, a.thumb_path, a.width, a.height, a.size,
+       MAX(COALESCE(m.created_at, m.local_created_at)) AS at
+FROM attachment a
+JOIN message m ON m.local_id = a.local_id
+LEFT JOIN conversation c ON c.id = m.conversation_id
+WHERE a.animated = 1 AND a.borderless = 0 AND a.server_id IS NOT NULL
+  AND m.deleted_at IS NULL AND COALESCE(c.request, 0) = 0
+  AND m.conversation_id NOT IN :locked
+GROUP BY a.size, a.width, a.height
+ORDER BY at DESC
+LIMIT 30;
+
+-- My own sent stickers, distinct.
+recentStickers:
+SELECT s.sticker_id, s.width, s.height, s.emoji, s.animated,
+       MAX(COALESCE(m.created_at, m.local_created_at)) AS at
+FROM sticker_ref s
+JOIN message m ON m.local_id = s.message_local_id
+LEFT JOIN conversation c ON c.id = m.conversation_id
+WHERE m.sender_id = :me AND m.deleted_at IS NULL AND COALESCE(c.request, 0) = 0
+  AND m.conversation_id NOT IN :locked
+GROUP BY s.sticker_id
+ORDER BY at DESC
+LIMIT 16;

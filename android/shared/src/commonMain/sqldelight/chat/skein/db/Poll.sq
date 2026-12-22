@@ -1,0 +1,116 @@
+-- The local mirror of the server's `polls` and `poll_votes` rows, plus the rev-gated statements
+-- the inbound merge writes through.
+CREATE TABLE poll (
+    message_local_id TEXT    NOT NULL,
+    option_idx       INTEGER NOT NULL,
+    label            TEXT    NOT NULL,
+    multi            INTEGER NOT NULL DEFAULT 0,
+    closed           INTEGER NOT NULL DEFAULT 0,
+    PRIMARY KEY (message_local_id, option_idx)
+);
+
+-- `multi` and `closed` repeat on every option row of one poll, which is a denormalisation and
+-- is deliberate: the alternative is a second table holding two flags, joined on every read, to
+-- save a byte per option on a table that holds at most twelve rows per poll. The writer sets
+-- them identically across a poll's rows in one transaction, so they cannot disagree.
+
+CREATE TABLE poll_vote (
+    message_local_id TEXT    NOT NULL,
+    user_id          TEXT    NOT NULL,
+    option_idx       INTEGER NOT NULL,
+    PRIMARY KEY (message_local_id, user_id, option_idx)
+);
+
+-- The options for one visible page.
+--
+-- A second query and a second Flow, for `reactionPage`'s reason: joining this into
+-- `messagePage` multiplies that query's cardinality by the option count.
+pollPage:
+SELECT m.local_id, p.option_idx, p.label, p.multi, p.closed
+FROM (SELECT local_id FROM message
+       WHERE conversation_id = :cid
+         AND COALESCE(seq, 9223372036854775807) <= :ceiling
+       ORDER BY COALESCE(seq, 9223372036854775807) DESC, local_created_at DESC
+       LIMIT :limit) m
+JOIN poll p ON p.message_local_id = m.local_id
+ORDER BY m.local_id, p.option_idx;
+
+-- The tallies for the same window: a count per option and whether this device's user is among
+-- them. Both DERIVED here and stored nowhere, per the header.
+pollVotePage:
+SELECT m.local_id, v.option_idx, COUNT(*) AS c, MAX(v.user_id = :me) AS mine
+FROM (SELECT local_id FROM message
+       WHERE conversation_id = :cid
+         AND COALESCE(seq, 9223372036854775807) <= :ceiling
+       ORDER BY COALESCE(seq, 9223372036854775807) DESC, local_created_at DESC
+       LIMIT :limit) m
+JOIN poll_vote v ON v.message_local_id = m.local_id
+GROUP BY m.local_id, v.option_idx
+ORDER BY m.local_id, v.option_idx;
+
+-- The rev-gated wholesale replace, used as a set and only as a set: the three deletes then one
+-- insert per wire entry, inside the same transaction as the message upsert and after it.
+deleteOptionsIfCurrent:
+DELETE FROM poll
+WHERE message_local_id = :localId
+  AND (SELECT rev FROM message WHERE local_id = :localId) <= :rev;
+
+deleteVotesIfCurrent:
+DELETE FROM poll_vote
+WHERE message_local_id = :localId
+  AND (SELECT rev FROM message WHERE local_id = :localId) <= :rev;
+
+insertOptionIfCurrent:
+INSERT INTO poll(message_local_id, option_idx, label, multi, closed)
+SELECT :localId, :optionIdx, :label, :multi, :closed
+WHERE (SELECT rev FROM message WHERE local_id = :localId) <= :rev
+ON CONFLICT(message_local_id, option_idx) DO UPDATE SET
+    label = excluded.label, multi = excluded.multi, closed = excluded.closed;
+
+insertVoteIfCurrent:
+INSERT INTO poll_vote(message_local_id, user_id, option_idx)
+SELECT :localId, :userId, :optionIdx
+WHERE (SELECT rev FROM message WHERE local_id = :localId) <= :rev
+ON CONFLICT(message_local_id, user_id, option_idx) DO NOTHING;
+
+-- Removal on the tombstone path, where `msg.delete` arrives: a deleted poll keeps its row and
+-- loses its question, its options and its tallies with it.
+--
+-- Both resolve through the same `server_id = :id OR local_id = :id` subquery `Reaction.sq`'s
+-- `deleteForMessage` uses, and for its stated reason: a `msg.delete` frame names a SERVER id,
+-- and the caller must never be able to pass a null — SQLDelight rewrites `=` to `IS` for a
+-- null argument, so `server_id IS NULL` would match every pending message in the store and
+-- strip the options off all of them.
+deleteForMessage:
+DELETE FROM poll
+WHERE message_local_id IN (SELECT local_id FROM message WHERE server_id = :id OR local_id = :id);
+
+deleteVotesForMessage:
+DELETE FROM poll_vote
+WHERE message_local_id IN (SELECT local_id FROM message WHERE server_id = :id OR local_id = :id);
+
+-- The optimistic close, written at compose time in the same transaction as its queue row.
+setClosed:
+UPDATE poll SET closed = 1 WHERE message_local_id = :localId;
+
+-- This device's own poll's options, written at compose time in the same transaction as the
+-- queue row — UNGATED on purpose, `replaceMine`'s family. The pending message's `rev` is NULL,
+-- and `insertOptionIfCurrent`'s gate is a comparison with NULL, which SQLite answers NULL: the
+-- gated statement can never land a compose-time row, and the sender would stare at an empty
+-- poll until the first `poll.update` healed it. The gate is for the wire paths, where "no rev,
+-- no write" is a safety property; compose owns the row it just inserted.
+insertOptionLocal:
+INSERT INTO poll(message_local_id, option_idx, label, multi, closed)
+VALUES (:localId, :optionIdx, :label, :multi, :closed);
+
+-- This device's own optimistic vote, written before the server has answered and reconciled
+-- away by the next rev-gated replace. `Sender`'s failure path drops it, the way `dropMine`
+-- drops an unsent reaction: the option de-selecting IS the failure signal, and there is no
+-- failed-vote UI.
+replaceMine:
+DELETE FROM poll_vote WHERE message_local_id = :localId AND user_id = :me;
+
+insertMine:
+INSERT INTO poll_vote(message_local_id, user_id, option_idx)
+VALUES (:localId, :me, :optionIdx)
+ON CONFLICT(message_local_id, user_id, option_idx) DO NOTHING;

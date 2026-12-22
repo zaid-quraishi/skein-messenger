@@ -1,0 +1,355 @@
+-- local_id IS the client_id (the server id for server-minted rows). The pending row and the
+-- acked row are literally the same row: no delete-and-reinsert, no key change, no LazyColumn
+-- remount, no scroll jump. `seq IS NULL` is the definition of pending.
+CREATE TABLE message (
+    local_id          TEXT    NOT NULL PRIMARY KEY,
+    server_id         TEXT,
+    conversation_id   TEXT    NOT NULL,
+    -- Nullable since v2 (migrations/1.sqm): a `system` row is authored by the server and has no
+    -- sender. NOT NULL here mirrored a wire model that required it, and the first system
+    -- message in a conversation therefore wedged that conversation's sync forever and silently
+    -- — see net/Wire.kt's senderId note.
+    sender_id         TEXT,
+    parent_message_id TEXT,                           -- carried from the first schema so it
+                                                      -- never needs a migration over a live outbox
+    seq               INTEGER,                        -- NULL until acked
+    rev               INTEGER,                        -- sync cursor authority
+    type              TEXT    NOT NULL DEFAULT 'text',
+    body              TEXT,
+    created_at        INTEGER,                        -- SERVER clock, NULL until acked
+    local_created_at  INTEGER NOT NULL,               -- DEVICE clock, monotonic per conversation
+    edited_at         INTEGER,
+    deleted_at        INTEGER,
+    attachment_local_id TEXT,
+    scheduled_at INTEGER,
+    album_id TEXT
+);
+
+-- Partial, so many pending rows (seq IS NULL) can coexist.
+CREATE UNIQUE INDEX message_conv_seq
+    ON message(conversation_id, seq) WHERE seq IS NOT NULL;
+
+CREATE UNIQUE INDEX message_server_id
+    ON message(server_id) WHERE server_id IS NOT NULL;
+
+-- The expression must textually match the ORDER BY in messagePage or SQLite silently sorts the
+-- whole conversation on every Flow emission.
+CREATE INDEX message_render
+    ON message(conversation_id, COALESCE(seq, 9223372036854775807), local_created_at);
+
+-- Threads. PARTIAL, so a conversation of 10,000 messages with 40 replies has a 40-entry index
+-- rather than a 10,000-entry one that is NULL in 99.6% of its rows. It serves the reply-count
+-- aggregate in `messagePage` and nothing else.
+CREATE INDEX message_parent
+    ON message(conversation_id, parent_message_id) WHERE parent_message_id IS NOT NULL;
+
+-- MAX(:now, MAX(local_created_at) + 1) so a user rolling their clock backwards mid-session
+-- cannot reorder their own pending messages.
+--
+-- :senderId types as nullable now that the column is, but a locally-composed message always has
+-- an author — this device's user.
+insertPending:
+INSERT INTO message(local_id, conversation_id, sender_id, parent_message_id, type, body, local_created_at)
+VALUES (:localId, :cid, :senderId, :parent, 'text', :body,
+        MAX(:now, COALESCE((SELECT MAX(local_created_at) FROM message
+                            WHERE conversation_id = :cid), 0) + 1));
+
+-- The media/voice sibling of insertPending. Identical in every respect that matters — the same
+-- clock-rollback-proof `local_created_at` expression, the same pending definition (`seq IS
+-- NULL`) — and differs only in taking the row's `type` ('media' or 'voice') and a NULLABLE
+-- body. The body is the optional caption on a media message and is FORBIDDEN on a voice note,
+-- which the caller enforces before getting here; a separate statement rather than a `:type`
+-- parameter on insertPending so the text path's literal 'text' cannot be reached by a caller
+-- that forgot to pass one.
+insertPendingMedia:
+INSERT INTO message(local_id, conversation_id, sender_id, parent_message_id, type, body, local_created_at)
+VALUES (:localId, :cid, :senderId, :parent, :type, :body,
+        MAX(:now, COALESCE((SELECT MAX(local_created_at) FROM message
+                            WHERE conversation_id = :cid), 0) + 1));
+
+-- The scheduled sibling of insertPending. Identical in every respect that matters -- the same
+-- clock-rollback-proof `local_created_at`, the same literal 'text' type, the same NULL `seq` --
+-- and differs only in setting `scheduled_at`, which is the second half of this file's parked
+-- predicate.
+insertPendingScheduled:
+INSERT INTO message(local_id, conversation_id, sender_id, parent_message_id, type, body,
+                    local_created_at, scheduled_at)
+VALUES (:localId, :cid, :senderId, :parent, 'text', :body,
+        MAX(:now, COALESCE((SELECT MAX(local_created_at) FROM message
+                            WHERE conversation_id = :cid), 0) + 1),
+        :scheduledAt);
+
+-- One statement handles: ack of my own pending row, first sight from the socket, and redelivery
+-- of the same row by a sync batch. One merge rule, one set of tests. local_created_at is
+-- deliberately NOT overwritten — it is this device's ordering tie-break for the pending window
+-- and must not move under the user's scroll.
+upsertFromServer:
+INSERT INTO message(local_id, server_id, conversation_id, sender_id, parent_message_id,
+                    seq, rev, type, body, created_at, local_created_at, edited_at, deleted_at)
+VALUES (:localId, :serverId, :cid, :senderId, :parentId, :seq, :rev, :type, :body,
+        :createdAt, :localCreatedAt, :editedAt, :deletedAt)
+ON CONFLICT(local_id) DO UPDATE SET
+    server_id  = COALESCE(excluded.server_id, message.server_id),
+    seq        = excluded.seq,
+    rev        = excluded.rev,
+    body       = excluded.body,
+    created_at = COALESCE(excluded.created_at, message.created_at),
+    edited_at  = excluded.edited_at,
+    deleted_at = excluded.deleted_at
+-- A rev-less incoming row may still ack a PENDING row (message.rev NULL -- the
+-- promote-in-place path), but can never touch a row the server has already revisioned: a frame
+-- that lost its rev in transit has no standing to overwrite anything.
+WHERE message.rev IS NULL OR (excluded.rev IS NOT NULL AND excluded.rev >= message.rev);
+
+-- Rewriting an unacknowledged message's body in place. Guarded on seq IS NULL so it can never
+-- touch a message the server has already ordered, and it deliberately does not set edited_at.
+-- The album a media row was sent in: set by `sendMedia` on its pending row, and from every
+-- server row that names one. It never changes after it is known, so a row that holds one keeps
+-- it; `upsertFromServer` does not touch the column, so a frame without one (msg.edit,
+-- msg.delete, a pre-migration row) cannot unlearn it.
+setAlbumId:
+UPDATE message SET album_id = COALESCE(album_id, :albumId) WHERE local_id = :localId;
+
+updatePendingBody:
+UPDATE message SET body = :body WHERE local_id = :localId AND seq IS NULL;
+
+applyEdit:
+UPDATE message
+SET body = :body, edited_at = :editedAt, rev = MAX(COALESCE(rev, 0), :rev)
+WHERE server_id = :messageId OR local_id = :messageId;
+
+applyDelete:
+UPDATE message
+SET body = NULL, deleted_at = :deletedAt, rev = MAX(COALESCE(rev, 0), :rev)
+WHERE server_id = :messageId OR local_id = :messageId;
+
+-- The rev half of a `reaction.update`. A react changes NOTHING on the message row except its
+-- revision — no body, no seq, no timestamps — which is why this is its own statement rather
+-- than an argument to `applyEdit`, whose `body = :body` would blank the message every time
+-- somebody reacted to it.
+bumpRev:
+UPDATE message SET rev = MAX(COALESCE(rev, 0), :rev) WHERE local_id = :localId;
+
+-- Pending and acked messages are rows in the same table in the same query. There is no "pending
+-- list" merged with a "real list" — that merge is exactly where the duplicate-bubble and
+-- flicker bugs live.
+messagePage:
+SELECT m.local_id, m.server_id, m.conversation_id, m.sender_id, m.seq, m.rev, m.type, m.body,
+       m.created_at, m.local_created_at, m.edited_at, m.deleted_at,
+       o.state    AS outbox_state,
+       o.attempts AS outbox_attempts,
+       a.server_id   AS att_server_id,
+       a.kind        AS att_kind,
+       a.mime        AS att_mime,
+       a.size        AS att_size,
+       a.width       AS att_width,
+       a.height      AS att_height,
+       a.duration_ms AS att_duration_ms,
+       a.blurhash    AS att_blurhash,
+       a.evicted     AS att_evicted,
+       a.local_path  AS att_local_path,
+       a.thumb_path  AS att_thumb_path,
+       a.filename    AS att_filename,
+       a.animated    AS att_animated,
+       a.borderless  AS att_borderless,
+       lp.url         AS lp_url,
+       lp.title       AS lp_title,
+       lp.description AS lp_description,
+       lp.image_url   AS lp_image_url,
+       s.starred_at   AS starred_at,
+       cc.user_id      AS cc_user_id,
+       cc.username     AS cc_username,
+       cc.display_name AS cc_display_name,
+       cc.avatar_url   AS cc_avatar_url,
+       COALESCE(ccu.deleted, 0) AS cc_deleted,
+       lc.lat          AS lc_lat,
+       lc.lng          AS lc_lng,
+       lc.label        AS lc_label,
+       ex.expires_at   AS expires_at,
+       st.sticker_id   AS st_sticker_id,
+       st.width        AS st_width,
+       st.height       AS st_height,
+       st.animated     AS st_animated,
+       st.emoji        AS st_emoji,
+       m.parent_message_id AS parent_id,
+       p.sender_id   AS parent_sender_id,
+       p.body        AS parent_body,
+       p.type        AS parent_type,
+       p.deleted_at  AS parent_deleted_at,
+       pa.kind       AS parent_att_kind,
+       pa.animated   AS parent_att_animated,
+       pa.borderless AS parent_att_borderless,
+       pa.thumb_path AS parent_att_thumb_path,
+       p.local_id    AS parent_local_id,
+       rc.c          AS reply_count,
+       m.album_id    AS album_id
+FROM message m
+LEFT JOIN outbox o ON o.client_id = m.local_id AND o.op = 'msg.send'
+LEFT JOIN attachment a ON a.local_id = m.local_id
+LEFT JOIN link_preview lp ON lp.local_id = m.local_id
+LEFT JOIN starred s ON s.local_id = m.local_id
+LEFT JOIN contact_card cc ON cc.message_local_id = m.local_id
+LEFT JOIN user ccu ON ccu.id = cc.user_id
+LEFT JOIN location_card lc ON lc.message_local_id = m.local_id
+LEFT JOIN expiry ex ON ex.message_local_id = m.local_id
+LEFT JOIN sticker_ref st ON st.message_local_id = m.local_id
+LEFT JOIN message p ON p.server_id = m.parent_message_id
+LEFT JOIN attachment pa ON pa.local_id = p.local_id
+LEFT JOIN (SELECT parent_message_id AS pid, COUNT(*) AS c
+             FROM message
+            WHERE conversation_id = :cid AND parent_message_id IS NOT NULL AND deleted_at IS NULL
+            GROUP BY parent_message_id) rc ON rc.pid = m.server_id
+WHERE m.conversation_id = :cid
+  AND COALESCE(m.seq, 9223372036854775807) <= :ceiling
+  AND (m.seq IS NOT NULL OR m.scheduled_at IS NULL)
+ORDER BY COALESCE(m.seq, 9223372036854775807) DESC, m.local_created_at DESC
+LIMIT :limit;
+
+-- The thread screen is a FILTERED page, not a new store: the same columns `messagePage`
+-- selects, the same joins, a different WHERE and the opposite sort.
+--
+-- Root plus direct replies, ASCENDING — a thread reads top to bottom, unlike the main flow,
+-- which is newest-first under a reversed LazyColumn.
+threadPage:
+SELECT m.local_id, m.server_id, m.conversation_id, m.sender_id, m.seq, m.rev, m.type, m.body,
+       m.created_at, m.local_created_at, m.edited_at, m.deleted_at,
+       o.state    AS outbox_state,
+       o.attempts AS outbox_attempts,
+       a.server_id   AS att_server_id,
+       a.kind        AS att_kind,
+       a.mime        AS att_mime,
+       a.size        AS att_size,
+       a.width       AS att_width,
+       a.height      AS att_height,
+       a.duration_ms AS att_duration_ms,
+       a.blurhash    AS att_blurhash,
+       a.evicted     AS att_evicted,
+       a.local_path  AS att_local_path,
+       a.thumb_path  AS att_thumb_path,
+       a.filename    AS att_filename,
+       -- `messagePage`'s own new columns, for the same reason every other joined column here
+       -- is: one mapping renders both surfaces.
+       a.animated    AS att_animated,
+       a.borderless  AS att_borderless,
+       lp.url         AS lp_url,
+       lp.title       AS lp_title,
+       lp.description AS lp_description,
+       lp.image_url   AS lp_image_url,
+       s.starred_at   AS starred_at,
+       cc.user_id      AS cc_user_id,
+       cc.username     AS cc_username,
+       cc.display_name AS cc_display_name,
+       cc.avatar_url   AS cc_avatar_url,
+       COALESCE(ccu.deleted, 0) AS cc_deleted,
+       lc.lat          AS lc_lat,
+       lc.lng          AS lc_lng,
+       lc.label        AS lc_label,
+       ex.expires_at   AS expires_at,
+       st.sticker_id   AS st_sticker_id,
+       st.width        AS st_width,
+       st.height       AS st_height,
+       st.animated     AS st_animated,
+       st.emoji        AS st_emoji,
+       m.parent_message_id AS parent_id,
+       m.album_id      AS album_id
+FROM message m
+LEFT JOIN outbox o ON o.client_id = m.local_id AND o.op = 'msg.send'
+LEFT JOIN attachment a ON a.local_id = m.local_id
+LEFT JOIN link_preview lp ON lp.local_id = m.local_id
+LEFT JOIN starred s ON s.local_id = m.local_id
+LEFT JOIN contact_card cc ON cc.message_local_id = m.local_id
+-- The subject read LIVE off `user` — `messagePage`'s own join and its own reason.
+LEFT JOIN user ccu ON ccu.id = cc.user_id
+LEFT JOIN location_card lc ON lc.message_local_id = m.local_id
+LEFT JOIN expiry ex ON ex.message_local_id = m.local_id
+LEFT JOIN sticker_ref st ON st.message_local_id = m.local_id
+WHERE m.conversation_id = :cid
+  AND (m.server_id = :root OR m.parent_message_id = :root)
+  AND (m.seq IS NOT NULL OR m.scheduled_at IS NULL)
+ORDER BY COALESCE(m.seq, 9223372036854775807) ASC, m.local_created_at ASC;
+
+scheduledStrip:
+SELECT m.local_id, m.body, m.scheduled_at,
+       o.state AS outbox_state
+FROM message m
+LEFT JOIN outbox o ON o.client_id = m.local_id AND o.op = 'msg.send'
+WHERE m.conversation_id = :cid
+  AND m.seq IS NULL
+  AND m.scheduled_at IS NOT NULL
+ORDER BY m.scheduled_at ASC, m.local_id ASC;
+
+maxSeq:
+SELECT MAX(seq) AS max_seq FROM message WHERE conversation_id = :cid;
+
+newestUnread:
+SELECT m.local_id, m.sender_id, m.body, m.created_at, m.seq, m.type, a.kind AS att_kind,
+       a.animated AS att_animated, a.borderless AS att_borderless
+FROM message m
+LEFT JOIN attachment a ON a.local_id = m.local_id
+WHERE m.conversation_id = :cid
+  AND m.deleted_at IS NULL
+  AND m.type <> 'system'
+  AND m.sender_id != :me
+  AND m.seq IS NOT NULL
+  AND m.seq > (SELECT local_read_seq FROM conversation WHERE id = :cid)
+ORDER BY m.seq DESC
+LIMIT :limit;
+
+-- This statement repeats exactly one thing from `messagePage`, character for character: the
+-- parked predicate `(m.seq IS NOT NULL OR m.scheduled_at IS NULL)`. It repeats none of the six
+-- joins, none of the reply-count aggregate and neither quote join — and both halves of that
+-- follow from the same rule this file already states in two places. The parked clause lives in
+-- four statements across two files now and they must not drift: a message scheduled for next
+-- Tuesday has been sent to nobody and must not appear in a transcript, which is the export's
+-- form of the reason `messagePage` excludes it from the flow.
+exportPage:
+SELECT m.local_id, m.sender_id, m.type, m.body, m.seq,
+       m.created_at, m.local_created_at, m.edited_at, m.deleted_at,
+       a.kind       AS att_kind,
+       a.mime       AS att_mime,
+       a.filename   AS att_filename,
+       a.local_path AS att_local_path,
+       a.evicted    AS att_evicted
+FROM message m
+LEFT JOIN attachment a ON a.local_id = m.local_id
+WHERE m.conversation_id = :cid
+  AND (m.seq IS NOT NULL OR m.scheduled_at IS NULL)
+  AND (COALESCE(m.seq, 9223372036854775807), m.local_created_at) > (:afterOrder, :afterCreatedAt)
+ORDER BY COALESCE(m.seq, 9223372036854775807) ASC, m.local_created_at ASC
+LIMIT :limit;
+
+-- What the exported file states about ITSELF.
+exportRange:
+SELECT COUNT(*) AS held,
+       MIN(COALESCE(m.created_at, m.local_created_at)) AS first_at,
+       MAX(COALESCE(m.created_at, m.local_created_at)) AS last_at
+FROM message m
+WHERE m.conversation_id = :cid
+  AND (m.seq IS NOT NULL OR m.scheduled_at IS NULL);
+
+-- Deep-link scroll positioning.
+firstUnreadSeq:
+SELECT MIN(seq) AS first_unread_seq
+FROM message
+WHERE conversation_id = :cid
+  AND seq IS NOT NULL
+  AND seq > (SELECT local_read_seq FROM conversation WHERE id = :cid);
+
+-- Delete-during-attempt: hide it from the sender immediately, then issue an ordinary DELETE
+-- /messages/{id} once the acknowledgement supplies the message_id.
+markDeletedLocally:
+UPDATE message SET body = NULL, deleted_at = :at WHERE local_id = :localId;
+
+byLocalId:
+SELECT * FROM message WHERE local_id = :localId;
+
+byServerId:
+SELECT * FROM message WHERE server_id = :serverId;
+
+-- Deleting a never-acknowledged message: no server call is possible, because no server-side
+-- identifier exists.
+deleteLocal:
+DELETE FROM message WHERE local_id = :localId AND seq IS NULL;
+
+deleteByConversation:
+DELETE FROM message WHERE conversation_id = :cid;

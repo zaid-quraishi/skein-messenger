@@ -1,0 +1,6 @@
+CREATE TABLE pin (
+    message_local_id TEXT    NOT NULL PRIMARY KEY,
+    conversation_id  TEXT    NOT NULL,
+    pinned_by        TEXT    NOT NULL,
+    pinned_at        INTEGER
+);

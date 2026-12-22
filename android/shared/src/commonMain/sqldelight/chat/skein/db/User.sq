@@ -1,0 +1,45 @@
+-- The local mirror of the server's `users` row.
+CREATE TABLE user (
+    id            TEXT NOT NULL PRIMARY KEY,
+    username      TEXT NOT NULL,
+    display_name  TEXT NOT NULL,
+    avatar_url    TEXT,
+    about         TEXT,
+    -- APPEND-ORDERED, v19 (`migrations/18.sqm`).
+    deleted       INTEGER NOT NULL DEFAULT 0
+);
+
+upsertUser:
+INSERT INTO user(id, username, display_name, avatar_url, about, deleted)
+VALUES (?, ?, ?, ?, ?, ?)
+ON CONFLICT(id) DO UPDATE SET
+    username     = excluded.username,
+    display_name = excluded.display_name,
+    avatar_url   = excluded.avatar_url,
+    about        = excluded.about,
+    deleted      = excluded.deleted;
+
+byId:
+SELECT * FROM user WHERE id = :id;
+
+byUsername:
+SELECT * FROM user WHERE username = :username;
+
+-- Every profile this device holds, as a Flow the conversation screen resolves names from.
+-- Deliberately unfiltered rather than scoped to one conversation's participants: a group
+-- bubble's author may be a DEPARTED member, who is in no roster by definition, and a system
+-- message names actors and targets who may likewise have left.
+profiles:
+SELECT id, username, display_name, avatar_url, about, deleted FROM user;
+
+-- The two names `from:` resolves against. `profiles` is now a strict superset of these columns,
+-- and this statement stays anyway: the resolver reads two names and nothing else, and a
+-- projection that also hands it an avatar URL and an about line is one a later reader will
+-- render from. A narrow query is the cheapest way to say what a caller may use.
+searchNames:
+SELECT id, username, display_name FROM user;
+
+-- Every profile this device holds, for the contact-card picker. Local data only: a card names
+-- someone the sender already knows of, never a directory search.
+allUsers:
+SELECT * FROM user WHERE deleted = 0 ORDER BY display_name COLLATE NOCASE, username COLLATE NOCASE;

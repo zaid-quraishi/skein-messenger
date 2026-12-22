@@ -1,0 +1,12 @@
+ALTER TABLE attachment ADD COLUMN animated INTEGER NOT NULL DEFAULT 0;
+ALTER TABLE attachment ADD COLUMN borderless INTEGER NOT NULL DEFAULT 0;
+
+ALTER TABLE sticker_pack ADD COLUMN attribution TEXT;
+ALTER TABLE sticker_pack ADD COLUMN license_url TEXT;
+ALTER TABLE sticker_pack ADD COLUMN license_text TEXT;
+
+ALTER TABLE sticker ADD COLUMN emoji TEXT;
+ALTER TABLE sticker ADD COLUMN animated INTEGER NOT NULL DEFAULT 0;
+
+ALTER TABLE sticker_ref ADD COLUMN emoji TEXT;
+ALTER TABLE sticker_ref ADD COLUMN animated INTEGER NOT NULL DEFAULT 0;

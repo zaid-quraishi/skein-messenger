@@ -1,0 +1,22 @@
+-- Everything one ACCOUNT left on this handset, removed in one statement.
+wipeAccountData {
+    DELETE FROM message;
+    DELETE FROM conversation;
+    DELETE FROM participant;
+    DELETE FROM user;
+    DELETE FROM attachment;
+    DELETE FROM outbox;
+    DELETE FROM reaction;
+    DELETE FROM mention;
+    DELETE FROM starred;
+    DELETE FROM pin;
+    DELETE FROM folder;
+    DELETE FROM block;
+    DELETE FROM expiry;
+    DELETE FROM poll;
+    DELETE FROM poll_vote;
+    DELETE FROM link_preview;
+    DELETE FROM contact_card;
+    DELETE FROM location_card;
+    DELETE FROM sticker_ref;
+}

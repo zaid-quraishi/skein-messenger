@@ -1,0 +1,22 @@
+-- Global, non-per-conversation cursors and session state.
+CREATE TABLE sync_state (
+    key   TEXT NOT NULL PRIMARY KEY,
+    value TEXT NOT NULL
+);
+-- 'auth_token' Sanctum PAT, no expiry 'user_id', 'device_id' 'conversations_since' cursor for
+-- the conversation-LIST delta 'push_token_sent' last FCM token successfully registered
+-- 'push_token_app_version' app version the token was last force-registered under
+-- 'last_sync_at' epoch ms of the last successful full sync
+
+get:
+SELECT value FROM sync_state WHERE key = :key;
+
+put:
+INSERT INTO sync_state(key, value) VALUES (:key, :value)
+ON CONFLICT(key) DO UPDATE SET value = excluded.value;
+
+remove:
+DELETE FROM sync_state WHERE key = :key;
+
+clearAll:
+DELETE FROM sync_state;

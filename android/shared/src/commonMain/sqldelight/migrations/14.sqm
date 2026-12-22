@@ -1,0 +1,21 @@
+CREATE TABLE sticker_pack (
+    id       TEXT    NOT NULL PRIMARY KEY,
+    key      TEXT    NOT NULL,
+    title    TEXT    NOT NULL,
+    position INTEGER NOT NULL
+);
+
+CREATE TABLE sticker (
+    id       TEXT    NOT NULL PRIMARY KEY,
+    pack_id  TEXT    NOT NULL,
+    position INTEGER NOT NULL,
+    width    INTEGER NOT NULL,
+    height   INTEGER NOT NULL
+);
+
+CREATE TABLE sticker_ref (
+    message_local_id TEXT    NOT NULL PRIMARY KEY,
+    sticker_id       TEXT    NOT NULL,
+    width            INTEGER NOT NULL,
+    height           INTEGER NOT NULL
+);

@@ -1,0 +1,8 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- Dark: the ground becomes the loom and the thread becomes the light one. The splash mark and
+     the "Skein" wordmark follow @color/mark, so they flip with it. -->
+<resources>
+    <color name="mark">#E9E6E0</color>
+    <color name="icon_background">#14161D</color>
+    <color name="splash_background">#14161D</color>
+</resources>

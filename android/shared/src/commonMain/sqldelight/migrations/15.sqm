@@ -1,0 +1,2 @@
+ALTER TABLE conversation ADD COLUMN members_can_send INTEGER NOT NULL DEFAULT 1;
+ALTER TABLE conversation ADD COLUMN members_can_edit_info INTEGER NOT NULL DEFAULT 0;

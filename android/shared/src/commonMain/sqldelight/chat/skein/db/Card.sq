@@ -1,0 +1,72 @@
+-- The contact-card and location sidecars, local mirrors of `message_contacts` and
+-- `message_locations`, keyed like every sibling on the owning message's `local_id`.
+CREATE TABLE contact_card (
+    message_local_id TEXT NOT NULL PRIMARY KEY,
+    user_id          TEXT NOT NULL,
+    username         TEXT,
+    display_name     TEXT,
+    avatar_url       TEXT
+);
+
+CREATE TABLE location_card (
+    message_local_id TEXT NOT NULL PRIMARY KEY,
+    lat              REAL NOT NULL,
+    lng              REAL NOT NULL,
+    label            TEXT
+);
+
+-- This device's own card, written at compose time in the same transaction as the queue row —
+-- UNGATED on purpose, `Poll.sq`'s `insertOptionLocal` family: the pending message's `rev` is
+-- NULL and the gated statements below can never land a compose-time row. The gates are for the
+-- WIRE paths, where "no rev, no write" is a safety property.
+insertContactLocal:
+INSERT INTO contact_card(message_local_id, user_id, username, display_name, avatar_url)
+VALUES (:localId, :userId, :username, :displayName, :avatarUrl);
+
+insertLocationLocal:
+INSERT INTO location_card(message_local_id, lat, lng, label)
+VALUES (:localId, :lat, :lng, :label);
+
+-- The rev-gated replace pairs — `Pin.sq`'s statements, one sidecar over.
+
+upsertContactIfCurrent:
+INSERT INTO contact_card(message_local_id, user_id, username, display_name, avatar_url)
+SELECT :localId, :userId, :username, :displayName, :avatarUrl
+WHERE (SELECT rev FROM message WHERE local_id = :localId) <= :rev
+ON CONFLICT(message_local_id) DO UPDATE SET
+    user_id = excluded.user_id, username = excluded.username,
+    display_name = excluded.display_name, avatar_url = excluded.avatar_url;
+
+deleteContactIfCurrent:
+DELETE FROM contact_card
+WHERE message_local_id = :localId
+  AND (SELECT rev FROM message WHERE local_id = :localId) <= :rev;
+
+upsertLocationIfCurrent:
+INSERT INTO location_card(message_local_id, lat, lng, label)
+SELECT :localId, :lat, :lng, :label
+WHERE (SELECT rev FROM message WHERE local_id = :localId) <= :rev
+ON CONFLICT(message_local_id) DO UPDATE SET
+    lat = excluded.lat, lng = excluded.lng, label = excluded.label;
+
+deleteLocationIfCurrent:
+DELETE FROM location_card
+WHERE message_local_id = :localId
+  AND (SELECT rev FROM message WHERE local_id = :localId) <= :rev;
+
+-- The forward path reads the source bubble's own sidecar: the card is the content, so
+-- forwarding reads it directly.
+contactByLocalId:
+SELECT * FROM contact_card WHERE message_local_id = :localId;
+
+locationByLocalId:
+SELECT * FROM location_card WHERE message_local_id = :localId;
+
+-- The tombstone path — the standing server-or-local-id subquery.
+deleteContactForMessage:
+DELETE FROM contact_card
+WHERE message_local_id IN (SELECT local_id FROM message WHERE server_id = :id OR local_id = :id);
+
+deleteLocationForMessage:
+DELETE FROM location_card
+WHERE message_local_id IN (SELECT local_id FROM message WHERE server_id = :id OR local_id = :id);

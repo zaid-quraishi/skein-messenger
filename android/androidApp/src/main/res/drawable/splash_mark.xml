@@ -1,0 +1,16 @@
+<?xml version="1.0" encoding="utf-8"?>
+<vector xmlns:android="http://schemas.android.com/apk/res/android"
+    xmlns:tools="http://schemas.android.com/tools"
+    tools:ignore="VectorRaster"
+    android:width="288dp"
+    android:height="288dp"
+    android:viewportWidth="288"
+    android:viewportHeight="288">
+    <path
+        android:name="thread"
+        android:pathData="M148.81,129.11 L150.44,124.07 A20.87,20.87 0 1,0 124.09,137.49 L163.91,150.51 A20.87,20.87 0 1,1 137.56,163.93 L139.19,158.89"
+        android:strokeColor="@color/mark"
+        android:strokeWidth="11.13"
+        android:strokeLineCap="round"
+        android:strokeLineJoin="round" />
+</vector>

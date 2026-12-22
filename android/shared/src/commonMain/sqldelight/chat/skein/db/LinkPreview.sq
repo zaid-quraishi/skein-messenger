@@ -1,0 +1,30 @@
+-- The local mirror of the server's `link_previews` row. Schema v7.
+CREATE TABLE link_preview (
+    local_id    TEXT NOT NULL PRIMARY KEY,
+    url         TEXT NOT NULL,
+    title       TEXT,
+    description TEXT,
+    image_url   TEXT
+);
+
+-- The rev-gated pair, used inside the same transaction as the message row and after its upsert
+-- — `Reaction.sq`'s rule, restated here because the two files earn it the same way and neither
+-- may be "tidied" into an ungated write.
+upsertPreview:
+INSERT INTO link_preview(local_id, url, title, description, image_url)
+SELECT :localId, :url, :title, :description, :imageUrl
+WHERE (SELECT rev FROM message WHERE local_id = :localId) <= :rev
+ON CONFLICT(local_id) DO UPDATE SET
+    url         = excluded.url,
+    title       = excluded.title,
+    description = excluded.description,
+    image_url   = excluded.image_url;
+
+-- The other half, and the one that does the most work: every inbound row carrying no preview
+-- runs it, so a tombstone drops its card in the same transaction that tombstones it and a
+-- preview the server removed disappears with no deletion tracking and no diff. A message that
+-- never had one matches zero rows, which is the ordinary case and costs a primary-key probe.
+deletePreview:
+DELETE FROM link_preview
+WHERE local_id = :localId
+  AND (SELECT rev FROM message WHERE local_id = :localId) <= :rev;

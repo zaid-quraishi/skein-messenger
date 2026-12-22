@@ -1,0 +1,43 @@
+-- The local mirror of the server's `message_mentions` rows, keyed like every sibling on the
+-- owning message's `local_id`, for `Reaction.sq`'s stated reasons.
+CREATE TABLE mention (
+    message_local_id TEXT NOT NULL,
+    user_id          TEXT NOT NULL,
+    PRIMARY KEY (message_local_id, user_id)
+);
+
+-- The rev-gated wholesale replace, used as a pair and only as a pair — `Reaction.sq`'s
+-- statements with the value column removed.
+deleteAllIfCurrent:
+DELETE FROM mention
+WHERE message_local_id = :localId
+  AND (SELECT rev FROM message WHERE local_id = :localId) <= :rev;
+
+insertIfCurrent:
+INSERT INTO mention(message_local_id, user_id)
+SELECT :localId, :userId
+WHERE (SELECT rev FROM message WHERE local_id = :localId) <= :rev
+ON CONFLICT(message_local_id, user_id) DO NOTHING;
+
+-- The tombstone path, resolving through the same server-or-local-id subquery `Reaction.sq`'s
+-- deleteForMessage uses, for its stated null-argument reason.
+deleteForMessage:
+DELETE FROM mention
+WHERE message_local_id IN (SELECT local_id FROM message WHERE server_id = :id OR local_id = :id);
+
+-- The notifier's one question: does any UNREAD message in this conversation mention me? Asked
+-- at post time, so the answer tracks the read watermark the moment it moves — a mention the
+-- user has already read pierces nothing.
+mentionsMeUnread:
+SELECT EXISTS(
+    SELECT 1
+    FROM mention x
+    JOIN message m ON m.local_id = x.message_local_id
+    WHERE x.user_id = :me
+      AND m.conversation_id = :cid
+      AND m.deleted_at IS NULL
+      AND m.type <> 'system'
+      AND m.sender_id != :me
+      AND m.seq IS NOT NULL
+      AND m.seq > (SELECT local_read_seq FROM conversation WHERE id = :cid)
+);

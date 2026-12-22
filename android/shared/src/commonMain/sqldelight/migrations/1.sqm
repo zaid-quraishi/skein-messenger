@@ -1,0 +1,43 @@
+DROP INDEX message_conv_seq;
+DROP INDEX message_server_id;
+DROP INDEX message_render;
+
+ALTER TABLE message RENAME TO message_old;
+
+CREATE TABLE message (
+    local_id          TEXT    NOT NULL PRIMARY KEY,
+    server_id         TEXT,
+    conversation_id   TEXT    NOT NULL,
+    sender_id         TEXT,                           -- NULL ⇒ a server-authored system row
+    parent_message_id TEXT,
+    seq               INTEGER,
+    rev               INTEGER,
+    type              TEXT    NOT NULL DEFAULT 'text',
+    body              TEXT,
+    created_at        INTEGER,
+    local_created_at  INTEGER NOT NULL,
+    edited_at         INTEGER,
+    deleted_at        INTEGER
+);
+
+-- Column order is unchanged, so the bare SELECT * is exact and every existing row — including
+-- unacknowledged outbox rows, whose local_id is their client_id — survives with its primary
+-- key intact.
+INSERT INTO message SELECT * FROM message_old;
+
+DROP TABLE message_old;
+
+CREATE UNIQUE INDEX message_conv_seq
+    ON message(conversation_id, seq) WHERE seq IS NOT NULL;
+
+CREATE UNIQUE INDEX message_server_id
+    ON message(server_id) WHERE server_id IS NOT NULL;
+
+-- The expression must textually match messagePage's ORDER BY, or SQLite silently sorts the
+-- whole conversation on every Flow emission.
+CREATE INDEX message_render
+    ON message(conversation_id, COALESCE(seq, 9223372036854775807), local_created_at);
+
+ALTER TABLE conversation ADD COLUMN member_count      INTEGER NOT NULL DEFAULT 0;
+ALTER TABLE conversation ADD COLUMN min_read_seq      INTEGER NOT NULL DEFAULT 0;
+ALTER TABLE conversation ADD COLUMN min_delivered_seq INTEGER NOT NULL DEFAULT 0;

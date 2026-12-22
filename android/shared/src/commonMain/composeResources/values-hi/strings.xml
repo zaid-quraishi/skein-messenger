@@ -1,0 +1,812 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <!-- App -->
+    <string name="app_name">Skein</string>
+
+    <!-- Auth (AuthScreen) -->
+    <string name="auth_tagline_email">मैसेजिंग जो सिलसिला बनाए रखे।</string>
+    <string name="auth_tagline_code">अपना ईमेल देखें</string>
+    <string name="auth_tagline_profile">बस थोड़ा और</string>
+    <string name="label_email">ईमेल</string>
+    <string name="action_send_code">कोड भेजें</string>
+    <string name="auth_code_sent_notice">%1$s पर छह अंकों का कोड भेजा गया है। यह दस मिनट के लिए मान्य है।</string>
+    <string name="label_code">कोड</string>
+    <string name="action_verify">सत्यापित करें</string>
+
+    <!-- The two ways out of the code step (Stage L) -->
+    <string name="auth_resend">दोबारा भेजें</string>
+    <string name="auth_resend_in">%1$d सेकंड में दोबारा भेजें</string>
+    <string name="auth_change_email">ईमेल बदलें</string>
+
+    <!-- The one line under "Send code", Android-only. -->
+    <string name="auth_policy_line">आगे बढ़कर, आप हमारी %1$s से सहमत होते हैं</string>
+
+    <!-- Username rule (Usernames::PATTERN) -->
+    <string name="auth_username_rule">3 से 30 अक्षर। अक्षर, अंक और अंडरस्कोर। शुरुआत अक्षर से, अंत अक्षर या अंक से।</string>
+    <string name="label_username">यूज़रनेम</string>
+    <string name="label_display_name">प्रदर्शन नाम</string>
+    <string name="action_continue">जारी रखें</string>
+
+    <!-- Chat list -->
+    <string name="cd_new_chat">नई चैट</string>
+    <string name="archived">आर्काइव की गई</string>
+    <string name="empty_all_caught_up">आप सब कुछ देख चुके हैं</string>
+    <string name="empty_nothing_archived">कुछ भी आर्काइव नहीं किया गया</string>
+    <string name="empty_nothing_filed_here">यहाँ अभी तक कुछ फ़ाइल नहीं किया गया</string>
+    <string name="empty_no_conversations">अभी तक कोई बातचीत नहीं</string>
+    <string name="empty_start_one_hint">नीचे पेंसिल आइकन से एक शुरू करें।</string>
+    <string name="cd_settings">सेटिंग्स</string>
+    <string name="search_messages">संदेश खोजें</string>
+    <string name="unread_badge_overflow">99+</string>
+
+    <!-- Relative day words (listStamp / dayLabel) -->
+    <string name="today">आज</string>
+    <string name="yesterday">कल</string>
+
+    <!-- New chat sheet -->
+    <string name="new_chat">नई चैट</string>
+    <string name="label_username_handle">@यूज़रनेम</string>
+    <string name="action_start_chat">चैट शुरू करें</string>
+    <string name="action_new_group">नया समूह…</string>
+
+    <!-- Tab strip -->
+    <string name="cd_back_to_chats">चैट्स पर वापस जाएं</string>
+    <string name="tab_all">सभी</string>
+    <string name="tab_unread">अपठित</string>
+    <string name="cd_manage_folders">फ़ोल्डर प्रबंधित करें</string>
+
+    <!-- Chat row -->
+    <string name="draft_prefix">ड्राफ़्ट: %1$s</string>
+    <string name="action_unpin">अनपिन करें</string>
+    <string name="action_pin">पिन करें</string>
+    <string name="action_unmute">अनम्यूट करें</string>
+    <string name="action_mute">म्यूट करें</string>
+    <string name="action_unarchive">अनआर्काइव करें</string>
+    <string name="action_archive">आर्काइव करें</string>
+    <string name="action_move_to_folder">फ़ोल्डर में ले जाएं</string>
+    <string name="folder_none">कोई नहीं</string>
+    <string name="action_mark_unread">अपठित मार्क करें</string>
+    <string name="action_mark_read">पढ़ा हुआ मार्क करें</string>
+    <string name="cd_marked_unread">अपठित मार्क किया गया</string>
+    <string name="mute_dialog_title">नोटिफ़िकेशन कितनी देर के लिए म्यूट करें?</string>
+    <string name="mute_8_hours">8 घंटे</string>
+    <string name="mute_1_week">1 हफ़्ता</string>
+    <string name="mute_always">हमेशा</string>
+    <string name="update_prompt_title">अपडेट उपलब्ध है</string>
+    <string name="update_prompt_body">Skein का नया वर्शन तैयार है। नए सुधार पाने के लिए अपडेट करें।</string>
+    <string name="update_not_now">अभी नहीं</string>
+    <string name="insert_finish_recording">पहले वॉइस मैसेज पूरा करें</string>
+    <string name="insert_not_in_edit">एडिट में स्टिकर और GIF नहीं जोड़े जा सकते</string>
+    <string name="insert_try_again">थोड़ी देर में फिर कोशिश करें</string>
+
+    <!-- Folder sheet -->
+    <string name="folders">फ़ोल्डर</string>
+    <string name="done">हो गया</string>
+    <string name="placeholder_new_folder">नया फ़ोल्डर</string>
+    <string name="create">बनाएं</string>
+    <string name="folders_offline_notice">ऑफ़लाइन — कनेक्ट होने पर फ़ोल्डर बनाए जा सकते हैं।</string>
+    <string name="ok">ठीक है</string>
+    <string name="action_apply_order">क्रम लागू करें</string>
+    <string name="folder_delete_confirm_one">%1$d बातचीत यहाँ फ़ाइल की गई है। इसे अनफ़ाइल कर दिया जाएगा।</string>
+    <string name="folder_delete_confirm_many">%1$d बातचीत यहाँ फ़ाइल की गई हैं। इन्हें अनफ़ाइल कर दिया जाएगा।</string>
+    <string name="cancel">रद्द करें</string>
+    <string name="delete">हटाएं</string>
+
+    <!-- Folder row -->
+    <string name="rename">नाम बदलें</string>
+    <string name="cd_save_name">नाम सहेजें</string>
+    <string name="cd_cancel_rename">नाम बदलना रद्द करें</string>
+    <string name="cd_move_up">ऊपर ले जाएं</string>
+    <string name="cd_move_down">नीचे ले जाएं</string>
+
+    <!-- Search screen -->
+    <string name="cd_back">वापस</string>
+    <string name="search_hint">खोजें — from: in: before: has:link आज़माएं</string>
+    <string name="cd_search">खोजें</string>
+    <string name="section_conversations">बातचीत</string>
+    <string name="section_messages">संदेश</string>
+    <string name="search_picker_question">कौन सा %1$s:%2$s?</string>
+    <string name="action_ignore">अनदेखा करें</string>
+
+    <!-- Starred -->
+    <string name="starred">स्टार किए गए</string>
+    <string name="starred_empty">अभी तक कुछ भी स्टार नहीं किया गया। किसी संदेश को दबाकर रखें और उसे यहाँ रखने के लिए स्टार चुनें।</string>
+
+    <!-- Blocked composer -->
+    <string name="you_blocked_this_person">आपने इस व्यक्ति को ब्लॉक कर दिया है।</string>
+    <string name="action_unblock">अनब्लॉक करें</string>
+
+    <!-- Conversation top bar / menu -->
+    <string name="cd_more_options">और विकल्प</string>
+    <string name="section_members">सदस्य</string>
+    <string name="section_media_files">मीडिया और फ़ाइलें</string>
+    <string name="action_custom_notification_tone">कस्टम नोटिफ़िकेशन टोन</string>
+    <string name="action_wallpaper">वॉलपेपर</string>
+    <string name="export_chat">चैट एक्सपोर्ट करें</string>
+    <string name="action_block">ब्लॉक करें</string>
+    <string name="wallpaper_chat_title">चैट वॉलपेपर</string>
+    <string name="block_confirm_title">%1$s को ब्लॉक करें?</string>
+    <string name="this_person">इस व्यक्ति</string>
+    <string name="block_confirm_body">अब आप और वे इस चैट में एक-दूसरे को संदेश नहीं भेज पाएंगे। आप दोनों जिन समूहों में साथ हैं, वे प्रभावित नहीं होंगे।</string>
+
+    <!-- Export sheet -->
+    <string name="export_chat_description">इस बातचीत की एक प्लेन-टेक्स्ट कॉपी, जैसी यह इस डिवाइस पर मौजूद है, एक ऐसी फ़ाइल में सहेजी जाएगी जिसे आप शेयर कर सकते हैं। जो अटैचमेंट इस डिवाइस पर डाउनलोड नहीं हुए हैं, उन्हें फ़ेच करने के बजाय केवल नाम से सूचीबद्ध किया जाएगा।</string>
+    <string name="export_preparing">तैयार किया जा रहा है…</string>
+    <string name="action_include_media">मीडिया शामिल करें</string>
+    <string name="action_text_only">केवल टेक्स्ट</string>
+
+    <!-- Wallpaper sheet -->
+    <string name="wallpaper_none">कोई नहीं</string>
+    <string name="wallpaper_default_title">डिफ़ॉल्ट वॉलपेपर</string>
+    <string name="wallpaper_note">बैकग्राउंड इसी डिवाइस पर चुना जाता है और शेयर नहीं किया जाता। आपकी पसंद कोई और नहीं देखता।</string>
+    <!-- The eleven curated options' own names. -->
+    <string name="wallpaper_linen">लिनन</string>
+    <string name="wallpaper_loom">करघा</string>
+    <string name="wallpaper_indigo">नील वॉश</string>
+    <string name="wallpaper_madder">मजीठ</string>
+    <string name="wallpaper_sage">सेज</string>
+    <string name="wallpaper_ochre">गेरू</string>
+    <string name="wallpaper_mulberry">शहतूत</string>
+    <string name="wallpaper_teal">फ़िरोज़ी वॉश</string>
+    <string name="wallpaper_dusk">सांझ</string>
+    <string name="wallpaper_ember">अंगारा</string>
+    <string name="wallpaper_tide">ज्वार</string>
+
+    <!-- Composer -->
+    <string name="attach_photo">फ़ोटो</string>
+    <string name="composer_hint">संदेश</string>
+    <string name="cd_send_hold_to_schedule">भेजें — शेड्यूल करने के लिए दबाकर रखें</string>
+    <string name="media_insert_refused">यह यहाँ नहीं भेजा जा सकता</string>
+
+    <!-- Composer format bar: content descriptions for the four icon buttons. -->
+    <string name="cd_format_bold">बोल्ड</string>
+    <string name="cd_format_italic">इटैलिक</string>
+    <string name="cd_format_strike">काटा हुआ</string>
+    <string name="cd_format_mono">मोनोस्पेस</string>
+
+    <!-- Media confirm step (MediaSheet) -->
+    <string name="cd_discard_attachment">अटैचमेंट हटाएं</string>
+    <string name="cd_send_attachment">अटैचमेंट भेजें</string>
+
+    <!-- Reply / edit strips -->
+    <string name="cd_cancel_reply">जवाब रद्द करें</string>
+    <string name="placeholder_edit_message">संदेश संपादित करें</string>
+    <string name="cd_cancel_edit">संपादन रद्द करें</string>
+    <string name="cd_save_edit">संपादन सहेजें</string>
+
+    <!-- Scheduled strip -->
+    <string name="scheduled_not_sent">भेजा नहीं गया</string>
+    <string name="scheduled_queued">कतार में</string>
+    <string name="cd_cancel_scheduled_message">शेड्यूल किया गया संदेश रद्द करें</string>
+
+    <!-- Schedule sheet -->
+    <string name="send_later">बाद में भेजें</string>
+    <string name="cd_cancel_scheduling">शेड्यूलिंग रद्द करें</string>
+    <string name="placeholder_minutes_from_now">अभी से कितने मिनट बाद</string>
+    <string name="action_schedule">शेड्यूल करें</string>
+    <string name="schedule_refusal_too_soon">कम से कम एक मिनट बाद।</string>
+    <string name="schedule_refusal_too_far">अधिकतम एक साल बाद।</string>
+    <string name="schedule_sends_at">%1$s भेजा जाएगा</string>
+
+    <!-- Forward sheet -->
+    <string name="forward_to">इन्हें फ़ॉरवर्ड करें</string>
+    <string name="action_send">भेजें</string>
+    <string name="forward_limit_reached">एक बार में पांच — दूसरा चुनने के लिए किसी एक को हटाएं।</string>
+    <string name="forward_limit_hint">एक बार में अधिकतम %1$d बातचीत।</string>
+
+    <!-- Message info sheet -->
+    <string name="message_info">संदेश जानकारी</string>
+    <string name="checking">जांच की जा रही है…</string>
+    <string name="message_info_failed">इसे लोड नहीं किया जा सका।</string>
+    <string name="retry">फिर कोशिश करें</string>
+    <string name="message_info_nobody_yet">अभी तक किसी को यह नहीं मिला है।</string>
+    <string name="section_read">पढ़ा गया</string>
+    <string name="section_delivered">डिलीवर हुआ</string>
+
+    <!-- Bubble status -->
+    <string name="status_edited">संपादित</string>
+
+    <!-- Bubble long-press menu -->
+    <string name="action_copy">कॉपी करें</string>
+    <string name="action_reply">जवाब दें</string>
+    <string name="action_forward">फ़ॉरवर्ड करें</string>
+    <string name="action_edit">संपादित करें</string>
+
+    <!-- Deleted message (composable render site; EventText.MESSAGE_DELETED const stays English
+         for the pure quoteText()/notification/export vocabulary and its tests) -->
+    <string name="message_deleted">यह संदेश हटा दिया गया था</string>
+
+    <!-- Thread screen -->
+    <string name="thread">थ्रेड</string>
+    <string name="composer_reply_hint">जवाब दें</string>
+    <string name="cd_send_reply">जवाब भेजें</string>
+
+    <!-- Voice attachment -->
+    <string name="action_pause">रोकें</string>
+    <string name="action_play">चलाएं</string>
+
+    <!-- Document / media attachment -->
+    <string name="action_share">शेयर करें</string>
+
+    <!-- Avatar control -->
+    <string name="action_change_photo">फ़ोटो बदलें</string>
+    <string name="action_remove_photo">फ़ोटो हटाएं</string>
+
+    <!-- Media viewer -->
+    <string name="cd_close_viewer">व्यूअर बंद करें</string>
+
+    <!-- Gallery -->
+    <string name="gallery_empty">यहाँ अभी तक कुछ नहीं है</string>
+
+    <!-- Create group -->
+    <string name="new_group">नया समूह</string>
+    <string name="placeholder_group_name">समूह का नाम</string>
+    <string name="add">जोड़ें</string>
+    <string name="cd_remove_member">सदस्य हटाएं</string>
+    <string name="action_create_group">समूह बनाएं</string>
+
+    <!-- Member list -->
+    <string name="member_count_one">1 सदस्य</string>
+    <string name="member_count_many">%1$d सदस्य</string>
+    <string name="cd_save_group_name">समूह का नाम सहेजें</string>
+    <string name="action_leave_group">समूह छोड़ें</string>
+    <string name="action_demote">पद हटाएं</string>
+    <string name="action_promote">एडमिन बनाएं</string>
+    <string name="tag_admin">एडमिन</string>
+
+    <!-- Settings -->
+    <string name="settings">सेटिंग्स</string>
+    <string name="starred_messages">स्टार किए गए संदेश</string>
+    <string name="section_privacy">प्राइवेसी</string>
+    <string name="privacy_not_blocked_anyone">आपने किसी को ब्लॉक नहीं किया है।</string>
+    <string name="action_link_a_device">एक डिवाइस लिंक करें</string>
+    <string name="tag_this_device">यह डिवाइस</string>
+    <string name="last_seen_at">अंतिम बार %1$s देखा गया</string>
+    <string name="last_seen_unknown">अंतिम बार देखे जाने का समय अज्ञात</string>
+    <string name="action_revoke">निष्क्रिय करें</string>
+    <string name="action_sign_out">साइन आउट करें</string>
+
+    <!-- Settings hub and its pages -->
+    <string name="settings_chats">चैट</string>
+    <string name="settings_linked_devices">लिंक किए गए डिवाइस</string>
+    <string name="settings_help">सहायता</string>
+    <string name="settings_blocked_contacts">ब्लॉक किए गए लोग</string>
+    <string name="settings_row_count">(%1$d)</string>
+    <!-- Shared with the web client's identical key. -->
+    <string name="privacy_policy">प्राइवेसी पॉलिसी</string>
+    <string name="policy_updated">हमने अपनी %1$s अपडेट की है</string>
+    <string name="policy_notice_dismiss">बंद करें</string>
+    <!-- ?lang= for /privacy: this locale's own code. -->
+    <string name="privacy_policy_lang">hi</string>
+
+    <string name="settings_group_yours">आपका</string>
+    <string name="settings_group_preferences">प्राथमिकताएँ</string>
+    <string name="settings_group_account">खाता</string>
+    <!-- Corrected: "आपने" is the ergative case, used with a transitive VERB the reader performed
+         ("आपने कहा"); this is a possessive noun phrase ("your kept messages"), which "आपके"
+         states correctly. -->
+    <string name="settings_desc_starred">आपके रखे हुए मैसेज</string>
+    <!-- Corrected: no previews control exists. -->
+    <string name="settings_desc_notifications">टोन, और सब कुछ रोकें</string>
+    <string name="settings_desc_privacy">अंतिम बार देखा, रीड रिसीट, दो-चरणीय पिन</string>
+    <string name="settings_desc_chats">हर बातचीत के पीछे का वॉलपेपर</string>
+    <string name="settings_desc_devices">हर जगह जहाँ आप साइन इन हैं</string>
+    <string name="settings_desc_help">यह बिल्ड, और समस्या कैसे बताएँ</string>
+    <string name="settings_desc_disclosure">Skein क्या इकट्ठा करता है और उसका इस्तेमाल कैसे होता है</string>
+    <string name="settings_desc_sign_out">इस डिवाइस को हर जगह से हटाता है</string>
+    <string name="settings_summary_paused">%1$s तक रोकी गई</string>
+    <string name="settings_summary_receipts_off">रीड रिसीट बंद</string>
+    <string name="settings_summary_last_seen_hidden">अंतिम बार देखा छिपा</string>
+    <string name="settings_summary_pin_on">दो-चरणीय पिन चालू</string>
+
+    <string name="update_required_title">जारी रखने के लिए Skein अपडेट करें</string>
+    <string name="update_required_body">यह वर्शन उस सर्वर के लिए बहुत पुराना है जिससे यह बात करता है। अपडेट करें, और सब कुछ ठीक वहीं मिलेगा जहाँ आपने छोड़ा था।</string>
+    <string name="update_action">अपडेट करें</string>
+    <string name="update_required_no_link">जहाँ से आपने Skein इंस्टॉल किया था, वहीं से अपडेट करें।</string>
+    <string name="update_available">नया वर्शन उपलब्ध है</string>
+    <string name="update_up_to_date">Skein अप टू डेट है</string>
+    <string name="sign_out_confirm_title">साइन आउट करें?</string>
+    <string name="sign_out_confirm_body">यह डिवाइस साइन आउट हो जाएगा और आपके लिंक किए गए डिवाइस से हट जाएगा। इस फ़ोन से आपकी बातचीत की कॉपी मिटा दी जाएगी, बिना भेजे गए संदेश भी। यहाँ दोबारा साइन इन करने के लिए ईमेल किया गया कोड चाहिए होगा।</string>
+
+    <!-- Account deletion. Same keys as strings-en.xml. Vocabulary follows the settings tree
+         already shipped: खाता (settings_group_account), हटाएं (delete), सहेजा गया (tag_saved),
+         स्टेटस (story_mine), परिचय (placeholder_about), चैट एक्सपोर्ट करें (export_chat). -->
+    <string name="deleted_account">हटाया गया खाता</string>
+    <string name="saved_messages">सेव्ड मैसेज</string>
+    <string name="settings_delete_account">खाता हटाएं</string>
+    <string name="settings_desc_delete_account">आपका खाता हर जगह से, हमेशा के लिए हटाता है</string>
+    <string name="delete_account_confirm_title">अपना खाता हटाएं?</string>
+    <string name="delete_account_confirm_gone">इसे वापस नहीं किया जा सकता। आप हर जगह से साइन आउट हो जाएंगे। आपका नाम, फ़ोटो, परिचय और ईमेल हटा दिए जाएंगे, साथ ही आपके सहेजे गए संदेश और आपका स्टेटस भी।</string>
+    <string name="delete_account_confirm_stays">आपने दूसरों को जो संदेश भेजे हैं, वे उनकी चैट में बने रहेंगे और हटाए गए खाते से आए दिखेंगे। आपका यूज़रनेम आरक्षित रहेगा, ताकि कोई और उसे न ले सके।</string>
+    <string name="delete_account_confirm_export">किसी चैट की कॉपी रखनी हो, तो पहले अपने फ़ोन पर चैट एक्सपोर्ट करें का इस्तेमाल करें।</string>
+    <string name="delete_account_confirm_prompt">पुष्टि करने के लिए अपना यूज़रनेम, %1$s, टाइप करें।</string>
+    <string name="delete_account_failed">आपका खाता नहीं हटाया गया। अपना कनेक्शन जांचें और फिर कोशिश करें।</string>
+
+    <!-- Settings &gt; Help -->
+    <string name="help_version">वर्जन</string>
+    <string name="help_report_problem">समस्या बताएं</string>
+    <string name="help_report_note">बताएं कि क्या गड़बड़ हुई। रिपोर्ट में ऐप का वर्जन और इस डिवाइस की कुछ समय-जानकारी जाती है — आपके संदेश कभी नहीं।</string>
+    <string name="help_report_placeholder">क्या हुआ?</string>
+    <string name="action_send_report">रिपोर्ट भेजें</string>
+    <string name="help_report_sent">रिपोर्ट भेज दी गई। संपर्क करते समय %1$s बताएं।</string>
+
+    <string name="settings_acknowledgements">आभार</string>
+    <string name="acknowledgements_licence">लाइसेंस</string>
+
+    <!-- Link device screen -->
+    <string name="link_device_warning_body">लिंक किया गया डिवाइस आपकी सभी बातचीत पढ़ सकेगा, जिसमें वह सब कुछ शामिल है जो पहले से उनमें मौजूद है।</string>
+    <string name="link_device_refused">वह कोड काम नहीं आया। जिस डिवाइस को आप लिंक कर रहे हैं, उस पर नया कोड मांगें।</string>
+    <string name="link_device_unreachable">Skein तक नहीं पहुंच सके। अपना कनेक्शन जांचें और फिर से कोशिश करें।</string>
+    <string name="action_scan_qr">क्यूआर कोड स्कैन करें</string>
+    <string name="link_device_or_enter">या उस डिवाइस पर दिखाया गया कोड दर्ज करें</string>
+    <string name="placeholder_pairing_code">पेयरिंग कोड</string>
+    <string name="link_warning_banner">एक लिंक ने डिवाइस लिंकिंग शुरू करने की कोशिश की। लिंक डिवाइस लिंक नहीं कर सकते। केवल वही कोड दर्ज करें जो आप अपने पास मौजूद किसी डिवाइस पर देख रहे हों।</string>
+    <string name="link_confirm_title">इस डिवाइस को लिंक करें?</string>
+    <string name="link_confirm_body">नया डिवाइस आपकी सभी बातचीत पढ़ सकेगा, जिसमें वह सब कुछ शामिल है जो पहले से उनमें मौजूद है।</string>
+    <string name="link_confirm_hint">तभी आगे बढ़ें जब यह कोड आपके पास मौजूद किसी डिवाइस पर हो।</string>
+    <string name="action_link_device">डिवाइस लिंक करें</string>
+
+    <!-- Presence visibility row -->
+    <string name="last_seen_and_online">अंतिम बार ऑनलाइन देखे जाने का समय</string>
+    <string name="presence_visibility_note">अगर आप 'कोई नहीं' चुनते हैं, तो जिनसे आप बात करते हैं वे यह नहीं देख पाएंगे कि आप अंतिम बार कब सक्रिय थे — और आप भी उनकी यह जानकारी नहीं देख पाएंगे।</string>
+    <string name="presence_everyone">जिनसे आप बात करते हैं</string>
+    <string name="presence_nobody">कोई नहीं</string>
+
+    <!-- Wallpaper default row -->
+    <string name="wallpaper_default_note">उन सभी चैट पर लागू होता है जिनका अपना कोई वॉलपेपर नहीं है</string>
+
+    <!-- Notifications section -->
+    <string name="section_notifications">नोटिफ़िकेशन</string>
+    <string name="notifications_pause_all">इस डिवाइस पर सभी नोटिफ़िकेशन रोकें</string>
+    <string name="notifications_paused">नोटिफ़िकेशन रोके गए हैं</string>
+    <string name="notifications_paused_until">%1$s तक</string>
+    <string name="action_resume">फिर शुरू करें</string>
+    <string name="notifications_still_arrive">रुके रहने के दौरान भी संदेश आते रहेंगे और अपठित बने रहेंगे।</string>
+    <string name="notifications_sounds_importance">ध्वनि और महत्व</string>
+    <string name="notifications_sounds_hint">श्रेणी के अनुसार, आपकी डिवाइस सेटिंग्स में</string>
+
+    <!-- Profile section -->
+    <string name="section_profile">प्रोफ़ाइल</string>
+    <string name="tag_saved">सहेजा गया</string>
+    <string name="placeholder_about">परिचय</string>
+    <string name="cd_save_profile">प्रोफ़ाइल सहेजें</string>
+    <string name="call_incoming_title">इनकमिंग कॉल</string>
+    <string name="call_answer">उठाएं</string>
+    <string name="call_decline">काटें</string>
+    <string name="call_outgoing">कॉल की जा रही है…</string>
+    <string name="call_connecting">कनेक्ट हो रहा है…</string>
+    <string name="call_hang_up">कॉल समाप्त करें</string>
+    <string name="call_mute">म्यूट</string>
+    <string name="call_unmute">अनम्यूट</string>
+    <string name="call_speaker">स्पीकर</string>
+    <string name="call_ended_completed">कॉल समाप्त हुई</string>
+    <string name="call_ended_declined">कॉल काट दी गई</string>
+    <string name="call_ended_missed">कोई जवाब नहीं</string>
+    <string name="call_ended_cancelled">कॉल रद्द की गई</string>
+    <string name="call_ended_busy">व्यस्त</string>
+    <string name="call_ended_failed">कॉल विफल रही</string>
+    <string name="call_ended_relay_unavailable">रिले उपलब्ध नहीं — आपका IP पता उजागर हो जाता, इसलिए कॉल नहीं की गई</string>
+    <string name="call_cd_voice_call">वॉइस कॉल</string>
+    <string name="call_cd_video_call">वीडियो कॉल</string>
+    <string name="call_incoming_video_title">इनकमिंग वीडियो कॉल</string>
+    <string name="call_camera_off">कैमरा बंद</string>
+    <string name="call_camera_on">कैमरा चालू</string>
+    <string name="call_flip_camera">कैमरा पलटें</string>
+    <string name="gallery_media">मीडिया</string>
+    <string name="gallery_docs">डॉक्स</string>
+    <string name="gallery_voice">वॉइस</string>
+    <string name="pause_1_hour">1 घंटा</string>
+    <string name="pause_8_hours">8 घंटे</string>
+    <string name="pause_24_hours">24 घंटे</string>
+    <string name="attach_poll">पोल</string>
+    <string name="poll_new">नया पोल</string>
+    <string name="poll_question">सवाल</string>
+    <string name="poll_option">विकल्प %1$d</string>
+    <string name="poll_allow_multiple">एक से अधिक विकल्प चुनने दें</string>
+    <string name="poll_create">बनाएँ</string>
+    <string name="poll_close_action">पोल बंद करें</string>
+    <string name="pin_bar_attachment">पिन किया गया अटैचमेंट</string>
+    <string name="contact_card_unknown">संपर्क</string>
+    <string name="attach_contact">संपर्क</string>
+    <string name="attach_location">स्थान</string>
+    <string name="location_refused">स्थान उपलब्ध नहीं — अनुमति जांचें और फिर कोशिश करें</string>
+    <string name="location_confirm_title">अपना मौजूदा स्थान भेजें?</string>
+    <string name="location_confirm_note">इस चैट में सभी को यह जगह दिखेगी।</string>
+    <string name="location_confirm_map">मैप पर देखें</string>
+    <string name="contact_picker_title">संपर्क साझा करें</string>
+    <string name="action_disappearing">गायब होने वाले संदेश</string>
+    <string name="disappear_off">बंद</string>
+    <string name="disappear_24h">24 घंटे</string>
+    <string name="disappear_7d">7 दिन</string>
+    <string name="disappear_90d">90 दिन</string>
+    <string name="disappear_note">चुने गए समय के बाद इस चैट के नए संदेश सभी के लिए हटा दिए जाएँगे। हर बदलाव बातचीत में दर्ज होता है।</string>
+    <string name="sticker_empty">अभी कोई स्टिकर पैक नहीं — कनेक्शन जाँचें और दोबारा खोलें</string>
+    <string name="story_mine">मेरा स्टेटस</string>
+    <string name="story_compose_title">नया स्टेटस</string>
+    <string name="story_text_hint">स्टेटस लिखें</string>
+    <string name="story_pick_photo">फ़ोटो</string>
+    <string name="story_post">पोस्ट करें</string>
+    <string name="story_photo_ready">फ़ोटो चुनी गई — चाहें तो कैप्शन जोड़ें</string>
+    <string name="story_caption_hint">कैप्शन (वैकल्पिक)</string>
+    <string name="story_viewers_title">किसने देखा</string>
+    <string name="story_viewers_count">%1$d बार देखा गया</string>
+    <string name="story_viewers_loading">लोड हो रहा है…</string>
+    <string name="story_viewers_none">अभी किसी ने नहीं देखा</string>
+    <string name="story_post_failed">पोस्ट नहीं हो सका — कनेक्शन जाँचें और दोबारा कोशिश करें</string>
+    <string name="story_video_refused">स्टेटस में अभी केवल फ़ोटो भेजी जा सकती है</string>
+
+    <!-- Settings > Privacy: read receipts -->
+    <string name="read_receipts">पढ़ी गई रसीदें</string>
+    <string name="read_receipts_note">अगर यह बंद है, तो आपको भी दूसरों की पढ़ी गई रसीदें नहीं दिखेंगी। समूह चैट पर इसका असर नहीं होता।</string>
+
+    <!-- Settings > Two-step PIN -->
+    <string name="section_two_step_pin">दो-चरणीय पिन</string>
+    <string name="two_step_pin_title">नए डिवाइस पर पिन पूछें</string>
+    <string name="two_step_pin_note">छह अंकों का पिन, जो ईमेल किए गए कोड के बाद हर नए डिवाइस को दर्ज करना होगा। इसे वापस पाने का कोई तरीका नहीं है — भूल गए तो नए डिवाइस पर साइन इन नहीं कर पाएंगे।</string>
+    <string name="action_set_pin">पिन सेट करें</string>
+    <string name="action_change_pin">पिन बदलें</string>
+    <string name="action_turn_off_pin">पिन बंद करें</string>
+    <string name="label_six_digit_pin">छह अंकों का पिन</string>
+    <string name="pin_invalid_six_digits">ठीक छह अंक दर्ज करें।</string>
+
+    <!-- Auth: the PIN step, entered on 409 pin_required -->
+    <string name="auth_tagline_pin">एक और कदम</string>
+    <string name="auth_pin_notice">यह खाता छह अंकों के पिन से सुरक्षित है। इस डिवाइस पर साइन इन पूरा करने के लिए वह पिन दर्ज करें।</string>
+    <string name="label_pin">पिन</string>
+    <string name="auth_pin_wrong">यह पिन ग़लत है। फिर कोशिश करें।</string>
+    <string name="auth_pin_locked">बहुत बार ग़लत पिन डाला गया। कुछ मिनट बाद फिर कोशिश करें।</string>
+
+    <!-- Group details: description -->
+    <string name="label_group_description">विवरण</string>
+    <string name="placeholder_group_description">समूह का विवरण जोड़ें</string>
+    <string name="action_save_description">विवरण सहेजें</string>
+
+    <!-- Group details: permissions -->
+    <string name="section_permissions">अनुमतियाँ</string>
+    <string name="permission_send_messages">संदेश भेजना</string>
+    <string name="permission_edit_group_info">समूह की जानकारी बदलना</string>
+    <string name="permission_all_members">सभी सदस्य</string>
+    <string name="permission_admins_only">केवल एडमिन</string>
+
+    <!-- Group details: invite link -->
+    <string name="section_invite_link">इनवाइट लिंक</string>
+    <string name="action_share_link">लिंक शेयर करें</string>
+    <string name="action_copy_link">लिंक कॉपी करें</string>
+    <string name="action_reset_invite_link">लिंक रीसेट करें</string>
+    <string name="action_revoke_invite_link">लिंक रद्द करें</string>
+    <string name="invite_link_note">इस लिंक वाला कोई भी व्यक्ति समूह में शामिल हो सकता है। रीसेट करते ही पुराना लिंक काम करना बंद कर देता है।</string>
+    <string name="invite_link_admins_only">इनवाइट लिंक केवल एडमिन देख या बदल सकते हैं।</string>
+
+    <!-- Chat list: joining by invite link -->
+    <string name="action_join_with_link">लिंक से जुड़ें</string>
+    <string name="join_link_title">लिंक से जुड़ें</string>
+    <string name="label_invite_link">इनवाइट लिंक या कोड</string>
+    <string name="join_link_invalid">यह लिंक काम नहीं आया। इसे जांचें, या नया लिंक मांगें।</string>
+    <string name="join_link_failed">शामिल नहीं हो सके। अपना कनेक्शन जांचें और फिर कोशिश करें।</string>
+    <string name="action_join_group">समूह में शामिल हों</string>
+    <string name="invite_member_count">%1$s सदस्य</string>
+
+    <!-- Chat lock -->
+    <string name="action_lock_chat">चैट लॉक करें</string>
+    <string name="action_unlock_chat">चैट अनलॉक करें</string>
+    <string name="locked_chats">लॉक की गई चैट</string>
+    <string name="locked_chats_note">लॉक की गई चैट के नोटिफ़िकेशन में न भेजने वाले का नाम दिखता है, न संदेश।</string>
+    <string name="locked_chats_unavailable">चैट लॉक करने के लिए इस डिवाइस पर स्क्रीन लॉक सेट करें।</string>
+    <string name="empty_locked_chats">कोई चैट लॉक नहीं है</string>
+
+    <!-- Composer: announcement group (members_can_send off) -->
+    <string name="composer_admins_only">केवल एडमिन संदेश भेज सकते हैं</string>
+    <!-- Group details: the four states the invite section renders. -->
+    <string name="action_show_invite_link">आमंत्रण लिंक दिखाएँ</string>
+    <string name="action_create_invite_link">लिंक बनाएँ</string>
+    <string name="invite_link_none">कोई आमंत्रण लिंक नहीं</string>
+    <string name="empty_group_description">कोई विवरण नहीं</string>
+    <string name="two_step_on">चालू</string>
+    <string name="two_step_off">बंद</string>
+
+    <string name="my_link_and_qr">मेरा लिंक और QR</string>
+    <string name="cd_my_qr">आपके प्रोफ़ाइल लिंक का QR कोड</string>
+    <string name="user_preview_title">प्रोफ़ाइल</string>
+    <string name="user_preview_missing">इस नाम से कोई नहीं मिला</string>
+    <string name="user_preview_unreachable">प्रोफ़ाइल लोड नहीं हो सकी। अपना कनेक्शन जांचें और फिर कोशिश करें।</string>
+    <string name="new_chat_unreachable">सर्वर से संपर्क नहीं हो सका। अपना कनेक्शन जाँचें और फिर से कोशिश करें।</string>
+    <string name="user_preview_failed">चैट नहीं खुल सकी। अपना कनेक्शन जांचें और फिर कोशिश करें।</string>
+    <string name="action_message">मैसेज करें</string>
+
+    <!-- Message requests -->
+    <string name="message_requests">संदेश अनुरोध</string>
+    <string name="message_requests_note">ये लोग आपकी चैट सूची में नहीं हैं। किसी को जवाब दें और वे उसके बाद आपको संदेश भेज सकेंगे।</string>
+    <string name="empty_message_requests">कोई संदेश अनुरोध नहीं</string>
+    <string name="request_wants_to_message">आपको संदेश भेजना चाहते हैं।</string>
+    <string name="action_accept_request">स्वीकार करें</string>
+    <string name="request_pending_note">उन्होंने अभी आपका अनुरोध स्वीकार नहीं किया है।</string>
+
+    <!-- Reporting a person or a message -->
+    <string name="action_report">रिपोर्ट करें</string>
+    <string name="action_report_handle">@%1$s की रिपोर्ट करें</string>
+    <string name="action_report_message">संदेश की रिपोर्ट करें</string>
+    <string name="report_user_title">%1$s की रिपोर्ट करें</string>
+    <string name="report_message_title">इस संदेश की रिपोर्ट करें</string>
+    <string name="report_note_privacy">रिपोर्ट में यह जाता है कि किसकी और कहाँ की है। संदेश का पाठ नहीं भेजा जाता।</string>
+    <string name="report_reason_spam">स्पैम</string>
+    <string name="report_reason_harassment">उत्पीड़न</string>
+    <string name="report_reason_other">कुछ और</string>
+    <string name="label_report_note">टिप्पणी जोड़ें (वैकल्पिक)</string>
+    <string name="report_filed">रिपोर्ट कर दी गई। संपर्क करते समय %1$s बताएं।</string>
+    <string name="report_block_offer">इन्हें ब्लॉक भी करें?</string>
+    <string name="action_not_now">अभी नहीं</string>
+    <string name="report_failed">रिपोर्ट नहीं भेजी जा सकी। थोड़ी देर बाद फिर कोशिश करें।</string>
+
+    <!-- Settings > Privacy > Calls -->
+    <string name="section_calls">कॉल</string>
+    <string name="force_relay_title">कॉल में मेरा IP पता छिपाएँ</string>
+    <string name="force_relay_note">हर कॉल Skein के रिले से होकर जाएगी, इसलिए सामने वाले को आपका IP पता नहीं दिखेगा — कनेक्ट होने में थोड़ा ज़्यादा समय लगेगा।</string>
+    <!-- Welcome -->
+    <string name="welcome_search_title">जो कुछ आपने कभी कहा, वह खोजें</string>
+    <string name="welcome_search_body">हर मैसेज में खोजें, सिर्फ़ हाल के मैसेज में नहीं। from:, in:, has:link और before: से खोज को सीमित करें, जब आपको मोटे तौर पर पता हो कि कहाँ देखना है।</string>
+    <string name="welcome_threads_title">जवाब जो बातचीत को दबाते नहीं</string>
+    <string name="welcome_threads_body">किसी भी मैसेज का जवाब दें और बातचीत अलग शाखा बन जाती है। ग्रुप चैट चलती रहती है, और वह अलग बातचीत तब भी मौजूद रहती है जब आपको उसकी ज़रूरत हो।</string>
+    <string name="welcome_organise_title">दो सौ बातचीत के लिए बना, बीस के लिए नहीं</string>
+    <string name="welcome_organise_body">फ़ोल्डर, पिन, स्टार और लॉक की गई चैट, ताकि सूची लंबी होने पर भी समझ में आती रहे।</string>
+    <string name="welcome_next">आगे</string>
+    <string name="welcome_start">शुरू करें</string>
+    <string name="welcome_skip">छोड़ें</string>
+    <string name="welcome_page_indicator">पेज %1$d, %2$d में से</string>
+
+    <string name="app_lock_prompt">अपना ऐप लॉक पिन डालें</string>
+    <string name="app_lock_wrong">पिन ग़लत है</string>
+    <string name="app_lock_locked_for">%1$s बाद फिर कोशिश करें</string>
+    <string name="app_lock_use_fingerprint">फ़िंगरप्रिंट इस्तेमाल करें</string>
+    <string name="app_lock_forgot">पिन भूल गए?</string>
+    <string name="app_lock_forgot_title">रीसेट करने के लिए साइन आउट करें?</string>
+    <string name="app_lock_forgot_body">इससे आप इस डिवाइस पर साइन आउट हो जाएँगे और इसकी चैट की कॉपी हट जाएगी। दोबारा साइन इन करके उन्हें वापस पा लें।</string>
+    <string name="app_lock_forgot_prompt">पुष्टि करने के लिए RESET टाइप करें।</string>
+    <string name="app_lock_forgot_confirm">साइन आउट करें</string>
+
+    <string name="settings_app_lock">ऐप लॉक</string>
+    <string name="settings_desc_app_lock">इस फ़ोन पर ऐप खोलने के लिए पिन पूछें</string>
+    <string name="app_lock_not_two_step">यह पिन इस फ़ोन पर ऐप खोलता है। यह आपका दो-चरणीय पिन नहीं है, जो नए डिवाइस पर साइन इन करते समय पूछा जाता है।</string>
+    <string name="app_lock_turn_on">ऐप लॉक चालू करें</string>
+    <string name="app_lock_choose">एक पिन चुनें</string>
+    <string name="app_lock_confirm">इसे दोबारा डालें</string>
+    <string name="app_lock_current">अपना मौजूदा ऐप लॉक पिन डालें</string>
+    <string name="app_lock_change">ऐप लॉक पिन बदलें</string>
+    <string name="app_lock_turn_off">ऐप लॉक बंद करें</string>
+    <string name="app_lock_must_differ">कोई अलग पिन चुनें</string>
+    <string name="app_lock_recommend_pin">दो-चरणीय पिन भी चालू करें। तब इस फ़ोन पर दोबारा साइन इन करने के लिए सिर्फ़ आपका ईमेल काफ़ी नहीं होगा।</string>
+
+    <string name="app_lock_timeout_title">ऐप कब लॉक हो</string>
+    <string name="app_lock_timeout_immediately">तुरंत</string>
+    <string name="app_lock_timeout_1min">1 मिनट बाद</string>
+    <string name="app_lock_timeout_5min">5 मिनट बाद</string>
+
+    <string name="app_lock_fingerprint">फ़िंगरप्रिंट से अनलॉक करें</string>
+    <string name="app_lock_fingerprint_note">इस फ़ोन में सेव हर फ़िंगरप्रिंट ऐप खोल सकता है। कोई नया फ़िंगरप्रिंट जोड़ा गया, तो यह अपने-आप बंद हो जाएगा।</string>
+    <string name="app_lock_fingerprint_unavailable">इसके लिए अपने फ़ोन की सेटिंग में एक फ़िंगरप्रिंट सेव करें।</string>
+    <string name="app_lock_fingerprint_reset">इस फ़ोन में सेव फ़िंगरप्रिंट बदल गए, इसलिए फ़िंगरप्रिंट से अनलॉक बंद कर दिया गया।</string>
+
+    <string name="app_lock_second_add">एक दूसरा पिन जोड़ें</string>
+    <string name="app_lock_second_explain">दूसरा पिन ऐप को आपकी किसी भी चैट के बिना खोलता है। जब आप उन्हें न दिखाना चाहें तब इसे डालें।</string>
+    <string name="app_lock_second_change">दूसरा पिन बदलें</string>
+    <string name="app_lock_second_remove">दूसरा पिन हटाएँ</string>
+    <string name="app_lock_second_added_fingerprint">आपका फ़िंगरप्रिंट अब भी आपकी चैट खोलता है। इसे नीचे बदला जा सकता है।</string>
+    <string name="app_lock_second_remove_fingerprint">आपका फ़िंगरप्रिंट ऐप को बिना चैट के खोलता है, इसलिए फ़िंगरप्रिंट से अनलॉक भी बंद हो जाएगा।</string>
+
+    <string name="app_lock_fingerprint_opens">फ़िंगरप्रिंट से क्या खुले</string>
+    <string name="app_lock_fingerprint_opens_chats">आपकी चैट</string>
+    <string name="app_lock_fingerprint_opens_empty">बिना चैट वाला ऐप</string>
+    <string name="app_lock_fingerprint_opens_note">हर सेव फ़िंगरप्रिंट एक ही चीज़ खोलता है। अगर कोई आपसे ज़बरदस्ती सेंसर छुआ सकता है, तो बिना चैट वाला ऐप चुनें। तब सिर्फ़ आपका ऐप लॉक पिन आपकी चैट खोलेगा।</string>
+    <string name="app_lock_mismatch">पिन मेल नहीं खाते</string>
+    <string name="app_lock_changed">ऐप लॉक पिन बदल गया</string>
+    <!-- What TalkBack announces, once, when a lockout starts: a duration, never a clock time. -->
+    <plurals name="app_lock_locked_seconds">
+        <item quantity="one">%1$d सेकंड बाद फिर कोशिश करें</item>
+        <item quantity="other">%1$d सेकंड बाद फिर कोशिश करें</item>
+    </plurals>
+    <plurals name="app_lock_locked_minutes">
+        <item quantity="one">%1$d मिनट बाद फिर कोशिश करें</item>
+        <item quantity="other">%1$d मिनट बाद फिर कोशिश करें</item>
+    </plurals>
+    <!-- the transcript -->
+
+    <plurals name="unread_divider">
+        <item quantity="one">%1$d अपठित संदेश</item>
+        <item quantity="other">%1$d अपठित संदेश</item>
+    </plurals>
+    <string name="cd_scroll_to_latest">नए संदेशों पर जाएँ</string>
+    <plurals name="cd_new_messages">
+        <item quantity="one">%1$d नया संदेश</item>
+        <item quantity="other">%1$d नए संदेश</item>
+    </plurals>
+
+    <string name="weekday_monday">सोमवार</string>
+    <string name="weekday_tuesday">मंगलवार</string>
+    <string name="weekday_wednesday">बुधवार</string>
+    <string name="weekday_thursday">गुरुवार</string>
+    <string name="weekday_friday">शुक्रवार</string>
+    <string name="weekday_saturday">शनिवार</string>
+    <string name="weekday_sunday">रविवार</string>
+    <string name="month_january">जनवरी</string>
+    <string name="month_february">फ़रवरी</string>
+    <string name="month_march">मार्च</string>
+    <string name="month_april">अप्रैल</string>
+    <string name="month_may">मई</string>
+    <string name="month_june">जून</string>
+    <string name="month_july">जुलाई</string>
+    <string name="month_august">अगस्त</string>
+    <string name="month_september">सितंबर</string>
+    <string name="month_october">अक्टूबर</string>
+    <string name="month_november">नवंबर</string>
+    <string name="month_december">दिसंबर</string>
+    <string name="date_day_month">%1$d %2$s</string>
+    <string name="date_day_month_year">%1$d %2$s %3$d</string>
+
+    <string name="meta_mine">%1$s पर भेजा गया, %2$s</string>
+    <string name="meta_theirs">%1$s पर मिला</string>
+    <string name="meta_mine_queued">भेजा जाना बाकी, %1$s</string>
+    <string name="meta_mine_failed">नहीं भेजा गया, %1$s</string>
+    <string name="meta_mine_deleted">%1$s पर भेजा गया</string>
+    <string name="meta_theirs_from">%2$s से %1$s पर मिला</string>
+    <string name="meta_state_sent">भेजा गया</string>
+    <string name="meta_state_delivered">पहुँच गया</string>
+    <string name="meta_state_read">पढ़ लिया गया</string>
+    <string name="meta_starred">तारांकित</string>
+    <string name="meta_disappearing">गायब हो जाएगा</string>
+    <string name="meta_not_sent">नहीं भेजा गया</string>
+
+    <string name="quote_you">आप</string>
+    <string name="cd_quote_jump">मूल संदेश पर जाएँ</string>
+
+    <string name="album_more">+%1$d</string>
+    <plurals name="cd_album">
+        <item quantity="one">एल्बम, %1$d आइटम</item>
+        <item quantity="other">एल्बम, %1$d आइटम</item>
+    </plurals>
+
+    <!-- selection -->
+
+    <string name="cd_clear_selection">चुनाव हटाएँ</string>
+    <plurals name="cd_selected_count">
+        <item quantity="one">%1$d चुना गया</item>
+        <item quantity="other">%1$d चुने गए</item>
+    </plurals>
+    <string name="action_star">तारांकित करें</string>
+    <string name="action_unstar">तारांकन हटाएँ</string>
+    <string name="action_reply_in_thread">थ्रेड में जवाब दें</string>
+    <plurals name="action_view_thread">
+        <item quantity="one">थ्रेड देखें (%1$d)</item>
+        <item quantity="other">थ्रेड देखें (%1$d)</item>
+    </plurals>
+    <plurals name="action_view_thread_at_least">
+        <item quantity="one">थ्रेड देखें (%1$d+)</item>
+        <item quantity="other">थ्रेड देखें (%1$d+)</item>
+    </plurals>
+    <string name="action_select_text">टेक्स्ट चुनें</string>
+    <string name="copied">कॉपी हो गया</string>
+
+    <string name="delete_confirm_title">संदेश हटाएँ?</string>
+    <plurals name="delete_confirm_title_many">
+        <item quantity="one">%1$d संदेश हटाएँ?</item>
+        <item quantity="other">%1$d संदेश हटाएँ?</item>
+    </plurals>
+    <string name="delete_confirm_everyone_body">यह इस चैट में सभी के लिए हट जाएगा।</string>
+    <string name="action_delete_for_everyone">सभी के लिए हटाएँ</string>
+    <string name="delete_unsent_title">यह न भेजा गया संदेश हटाएँ?</string>
+
+    <!-- reactions -->
+
+    <string name="cd_more_reactions">और प्रतिक्रियाएँ</string>
+    <string name="cd_remove_reaction">प्रतिक्रिया हटाएँ</string>
+    <string name="reactions_title">प्रतिक्रियाएँ</string>
+    <string name="reactions_all">सभी %1$d</string>
+    <string name="reactions_tap_to_remove">हटाने के लिए टैप करें</string>
+    <plurals name="cd_reactions">
+        <item quantity="one">%1$d प्रतिक्रिया: %2$s</item>
+        <item quantity="other">%1$d प्रतिक्रियाएँ: %2$s</item>
+    </plurals>
+
+    <!-- links -->
+
+    <string name="link_open">लिंक खोलें</string>
+    <string name="link_copy">लिंक कॉपी करें</string>
+    <string name="phone_call">कॉल करें</string>
+    <string name="phone_copy">नंबर कॉपी करें</string>
+    <string name="email_send">ईमेल भेजें</string>
+    <string name="email_copy">पता कॉपी करें</string>
+    <string name="cd_link_action">लिंक खोलें: %1$s</string>
+
+    <!-- the header -->
+
+    <string name="header_typing">टाइप कर रहे हैं…</string>
+    <string name="header_typing_one">%1$s टाइप कर रहे हैं…</string>
+    <string name="header_typing_two">%1$s और %2$s टाइप कर रहे हैं…</string>
+    <string name="header_typing_many">%1$d लोग टाइप कर रहे हैं…</string>
+    <string name="header_online">ऑनलाइन</string>
+    <string name="header_last_seen_today">आज %1$s बजे देखा गया</string>
+    <string name="header_last_seen_yesterday">कल %1$s बजे देखा गया</string>
+    <string name="header_last_seen_date">आखिरी बार %1$s को देखा गया</string>
+    <plurals name="header_members">
+        <item quantity="one">%1$d सदस्य</item>
+        <item quantity="other">%1$d सदस्य</item>
+    </plurals>
+    <string name="connection_waiting">नेटवर्क का इंतज़ार है…</string>
+    <string name="connection_connecting">कनेक्ट हो रहा है…</string>
+
+    <!-- the composer -->
+
+    <string name="editing_label">बदलाव कर रहे हैं</string>
+    <string name="cd_emoji">इमोजी</string>
+    <string name="cd_keyboard">कीबोर्ड</string>
+    <string name="cd_attach_file">अटैच करें</string>
+    <string name="cd_camera">कैमरा</string>
+    <string name="cd_record_voice">वॉइस संदेश रिकॉर्ड करें। रिकॉर्ड करने के लिए दबाकर रखें</string>
+
+    <string name="voice_slide_to_cancel">रद्द करने के लिए खिसकाएँ</string>
+    <string name="voice_hold_hint">रिकॉर्ड करने के लिए दबाकर रखें, भेजने के लिए छोड़ें</string>
+    <string name="cd_voice_lock">रिकॉर्डिंग जारी रखने के लिए ऊपर खिसकाएँ</string>
+    <string name="cd_voice_delete">रिकॉर्डिंग हटाएँ</string>
+    <string name="cd_voice_stop">रोकें और सुनें</string>
+    <string name="cd_voice_send">वॉइस संदेश भेजें</string>
+
+    <string name="panel_tab_emoji">इमोजी</string>
+    <string name="panel_tab_stickers">स्टिकर</string>
+    <string name="panel_tab_gifs">GIF</string>
+    <string name="panel_recent">हाल ही के</string>
+    <string name="gif_recent_empty">आपके भेजे और पाए गए GIF यहाँ दिखेंगे।</string>
+    <string name="gif_search_keyboard">अपने कीबोर्ड से GIF खोजें</string>
+    <string name="cd_backspace">मिटाएँ</string>
+    <string name="cd_sticker_credits">स्टिकर क्रेडिट</string>
+
+    <string name="attach_document">दस्तावेज़</string>
+    <string name="attach_camera">कैमरा</string>
+    <string name="attach_video">वीडियो</string>
+    <string name="attach_gallery">गैलरी</string>
+    <string name="attach_send_hd">HD में भेजें</string>
+    <string name="camera_permission_off">कैमरा की अनुमति बंद है। यहाँ फ़ोटो लेने के लिए इसे सेटिंग्स में चालू करें।</string>
+    <string name="media_too_large">%1$s भेजने के लिए बहुत बड़ा है: %2$s (अधिकतम %3$s)</string>
+    <string name="media_over_limit">%1$s %2$s की सीमा से बड़ा है</string>
+    <string name="attach_voice_kind">वॉइस मैसेज</string>
+    <plurals name="pick_over_limit">
+        <item quantity="one">एक बार में 30 तक भेजे जा सकते हैं। %1$d आइटम छोड़ दिया गया।</item>
+        <item quantity="other">एक बार में 30 तक भेजे जा सकते हैं। %1$d आइटम छोड़ दिए गए।</item>
+    </plurals>
+    <plurals name="pick_left_out_some">
+        <item quantity="one">%1$d आइटम छोड़ दिया गया।</item>
+        <item quantity="other">%1$d आइटम छोड़ दिए गए।</item>
+    </plurals>
+    <string name="mic_permission_off">माइक्रोफ़ोन की अनुमति बंद है। वॉइस मैसेज रिकॉर्ड करने के लिए इसे सेटिंग्स में चालू करें।</string>
+    <plurals name="pick_left_out">
+        <item quantity="one">%1$d आइटम भेजने के लिए बहुत बड़ा था, इसलिए छोड़ दिया गया।</item>
+        <item quantity="other">%1$d आइटम भेजने के लिए बहुत बड़े थे, इसलिए छोड़ दिए गए।</item>
+    </plurals>
+
+    <string name="preview_caption_hint">कैप्शन जोड़ें…</string>
+    <string name="cd_preview_add">और जोड़ें</string>
+    <string name="cd_preview_remove">यह आइटम हटाएँ</string>
+    <string name="preview_hd_badge">HD</string>
+    <string name="cd_preview_send_to">%1$s को भेजें</string>
+    <string name="cd_preview_photo">%2$d में से फ़ोटो %1$d</string>
+    <string name="cd_preview_video">%2$d में से वीडियो %1$d</string>
+    <string name="cd_preview_gif">%2$d में से GIF %1$d</string>
+    <string name="cd_recent_gif">GIF, %2$d में से %1$d</string>
+    <string name="preview_preparing">%2$d में से %1$d तैयार हो रहा है…</string>
+    <plurals name="preview_discard_title">
+        <item quantity="one">%1$d आइटम छोड़ दें?</item>
+        <item quantity="other">%1$d आइटम छोड़ दें?</item>
+    </plurals>
+    <string name="action_discard">छोड़ दें</string>
+
+    <!-- chat-row swipe actions -->
+
+    <string name="chat_archived">चैट आर्काइव की गई</string>
+    <string name="chat_unarchived">चैट अनआर्काइव की गई</string>
+    <plurals name="chats_archived">
+        <item quantity="one">%1$d चैट आर्काइव की गई</item>
+        <item quantity="other">%1$d चैट आर्काइव की गईं</item>
+    </plurals>
+    <plurals name="chats_unarchived">
+        <item quantity="one">%1$d चैट अनआर्काइव की गई</item>
+        <item quantity="other">%1$d चैट अनआर्काइव की गईं</item>
+    </plurals>
+    <string name="action_undo">पूर्ववत करें</string>
+</resources>

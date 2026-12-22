@@ -1,0 +1,15 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="app_name" translatable="false">Skein</string>
+    <string name="notification_channel_messages">Messages</string>
+    <string name="chat_lock_prompt_title">Unlock chat</string>
+    <string name="chat_lock_prompt_subtitle">Use your screen lock to continue</string>
+    <string name="notification_locked_chat">New message</string>
+
+    <!-- The system fingerprint prompt, built in AndroidAppLockBiometric — chat_lock_prompt_*
+         above is its chat-lock analogue. Same for every fingerprint setting. -->
+    <string name="app_lock_bio_title">Open the app</string>
+    <string name="app_lock_bio_use_pin">Use PIN</string>
+    <string name="app_lock_bio_enable_title">Turn on fingerprint unlock</string>
+    <string name="app_lock_bio_cancel">Cancel</string>
+</resources>

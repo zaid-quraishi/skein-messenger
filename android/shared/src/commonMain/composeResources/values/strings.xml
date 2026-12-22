@@ -1,0 +1,882 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <!-- App -->
+    <string name="app_name">Skein</string>
+
+    <!-- Auth (AuthScreen) -->
+    <string name="auth_tagline_email">Messaging that holds the thread.</string>
+    <string name="auth_tagline_code">Check your email</string>
+    <string name="auth_tagline_profile">Almost there</string>
+    <string name="label_email">Email</string>
+    <string name="action_send_code">Send code</string>
+    <string name="auth_code_sent_notice">A six-digit code was sent to %1$s. It is valid for ten minutes.</string>
+    <string name="label_code">Code</string>
+    <string name="action_verify">Verify</string>
+
+    <!-- The two ways out of the code step (Stage L). `auth_resend_in` counts down the server's
+         own `auth-start` ceiling: Limit::perMinute(1)->by('as:e:'.$email), one per minute per
+         address, so the number is read off AppServiceProvider rather than chosen here. -->
+    <string name="auth_resend">Send it again</string>
+    <string name="auth_resend_in">Send again in %1$ds</string>
+    <string name="auth_change_email">Change email</string>
+
+    <!-- The one line under "Send code" — Android-only, because only Android has a sign-in
+         button. Quiet, never untrue: this and the three keys below it may not say "encrypted",
+         "end-to-end", "private", "secure" or "cannot read" (`CopyBannedPhrasesTest`). -->
+    <string name="auth_policy_line">By continuing, you agree to our %1$s</string>
+
+    <!-- The username rule, stated before the server enforces it. This is a plain reading of
+         `Usernames::PATTERN` — ^[A-Za-z][A-Za-z0-9_]{1,28}[A-Za-z0-9]$ plus no `__` — and
+         `UsernameHintTest` holds it against that regex rather than trusting it to stay true. -->
+    <string name="auth_username_rule">3 to 30 characters. Letters, numbers and underscores. Start with a letter, end with a letter or number.</string>
+    <string name="label_username">Username</string>
+    <string name="label_display_name">Display name</string>
+    <string name="action_continue">Continue</string>
+
+    <!-- Chat list -->
+    <string name="cd_new_chat">New chat</string>
+    <string name="archived">Archived</string>
+    <string name="empty_all_caught_up">All caught up</string>
+    <string name="empty_nothing_archived">Nothing archived</string>
+    <string name="empty_nothing_filed_here">Nothing filed here yet</string>
+    <string name="empty_no_conversations">No conversations yet</string>
+    <string name="empty_start_one_hint">Start one with the pencil below.</string>
+    <string name="cd_settings">Settings</string>
+    <string name="search_messages">Search messages</string>
+    <string name="unread_badge_overflow">99+</string>
+
+    <!-- Relative day words (listStamp / dayLabel) -->
+    <string name="today">Today</string>
+    <string name="yesterday">Yesterday</string>
+
+    <!-- New chat sheet -->
+    <string name="new_chat">New chat</string>
+    <string name="label_username_handle">@username</string>
+    <string name="action_start_chat">Start chat</string>
+    <string name="action_new_group">New group…</string>
+
+    <!-- Tab strip -->
+    <string name="cd_back_to_chats">Back to chats</string>
+    <string name="tab_all">All</string>
+    <string name="tab_unread">Unread</string>
+    <string name="cd_manage_folders">Manage folders</string>
+
+    <!-- Chat row -->
+    <string name="draft_prefix">Draft: %1$s</string>
+    <string name="action_unpin">Unpin</string>
+    <string name="action_pin">Pin</string>
+    <string name="action_unmute">Unmute</string>
+    <string name="action_mute">Mute</string>
+    <string name="action_unarchive">Unarchive</string>
+    <string name="action_archive">Archive</string>
+    <string name="action_move_to_folder">Move to folder</string>
+    <string name="folder_none">None</string>
+    <string name="action_mark_unread">Mark as unread</string>
+    <string name="action_mark_read">Mark as read</string>
+    <string name="cd_marked_unread">Marked as unread</string>
+    <string name="mute_dialog_title">Mute notifications for…</string>
+    <string name="mute_8_hours">8 hours</string>
+    <string name="mute_1_week">1 week</string>
+    <string name="mute_always">Always</string>
+    <string name="update_prompt_title">Update available</string>
+    <string name="update_prompt_body">A new version of Skein is ready. Update to get the latest fixes.</string>
+    <string name="update_not_now">Not now</string>
+    <string name="insert_finish_recording">Finish the voice message first</string>
+    <string name="insert_not_in_edit">Stickers and GIFs can't be added to an edit</string>
+    <string name="insert_try_again">Try again in a moment</string>
+
+    <!-- Folder sheet -->
+    <string name="folders">Folders</string>
+    <string name="done">Done</string>
+    <string name="placeholder_new_folder">New folder</string>
+    <string name="create">Create</string>
+    <string name="folders_offline_notice">Offline — folders can be created when you are connected.</string>
+    <string name="ok">OK</string>
+    <string name="action_apply_order">Apply order</string>
+    <string name="folder_delete_confirm_one">%1$d conversation is filed here. It will be unfiled.</string>
+    <string name="folder_delete_confirm_many">%1$d conversations are filed here. They will be unfiled.</string>
+    <string name="cancel">Cancel</string>
+    <string name="delete">Delete</string>
+
+    <!-- Folder row -->
+    <string name="rename">Rename</string>
+    <string name="cd_save_name">Save name</string>
+    <string name="cd_cancel_rename">Cancel rename</string>
+    <string name="cd_move_up">Move up</string>
+    <string name="cd_move_down">Move down</string>
+
+    <!-- Search screen -->
+    <string name="cd_back">Back</string>
+    <string name="search_hint">Search — try from: in: before: has:link</string>
+    <string name="cd_search">Search</string>
+    <string name="section_conversations">Conversations</string>
+    <string name="section_messages">Messages</string>
+    <string name="search_picker_question">Which %1$s:%2$s?</string>
+    <string name="action_ignore">Ignore</string>
+
+    <!-- Starred -->
+    <string name="starred">Starred</string>
+    <string name="starred_empty">Nothing starred yet. Long-press a message and choose Star to keep it here.</string>
+
+    <!-- Blocked composer -->
+    <string name="you_blocked_this_person">You blocked this person.</string>
+    <string name="action_unblock">Unblock</string>
+
+    <!-- Conversation top bar / menu -->
+    <string name="cd_more_options">More</string>
+    <string name="section_members">Members</string>
+    <string name="section_media_files">Media &amp; files</string>
+    <string name="action_custom_notification_tone">Custom notification tone</string>
+    <string name="action_wallpaper">Wallpaper</string>
+    <string name="export_chat">Export chat</string>
+    <string name="action_block">Block</string>
+    <string name="wallpaper_chat_title">Chat wallpaper</string>
+    <string name="block_confirm_title">Block %1$s?</string>
+    <string name="this_person">this person</string>
+    <string name="block_confirm_body">You and they will no longer be able to send each other messages in this chat. Groups you're both in are not affected.</string>
+
+    <!-- Export sheet -->
+    <string name="export_chat_description">A plain-text copy of this conversation as this device holds it, saved as a file you can share. Attachments this device hasn't downloaded are listed by name rather than fetched.</string>
+    <string name="export_preparing">Preparing…</string>
+    <string name="action_include_media">Include media</string>
+    <string name="action_text_only">Text only</string>
+
+    <!-- Wallpaper sheet -->
+    <string name="wallpaper_none">None</string>
+    <string name="wallpaper_default_title">Default wallpaper</string>
+    <string name="wallpaper_note">Backgrounds are chosen on this device and are not shared. Nobody else sees your choice.</string>
+    <!-- The eleven curated options' own names: SkeinWallpapers.ALL's cell label and content
+         description, corrected from a hardcoded English literal that was the one such string in
+         a hub otherwise built from resources. -->
+    <string name="wallpaper_linen">Linen</string>
+    <string name="wallpaper_loom">Loom</string>
+    <string name="wallpaper_indigo">Indigo wash</string>
+    <string name="wallpaper_madder">Madder</string>
+    <string name="wallpaper_sage">Sage</string>
+    <string name="wallpaper_ochre">Ochre</string>
+    <string name="wallpaper_mulberry">Mulberry</string>
+    <string name="wallpaper_teal">Teal wash</string>
+    <string name="wallpaper_dusk">Dusk</string>
+    <string name="wallpaper_ember">Ember</string>
+    <string name="wallpaper_tide">Tide</string>
+
+    <!-- Composer -->
+    <string name="attach_photo">Photo</string>
+    <string name="composer_hint">Message</string>
+    <string name="cd_send_hold_to_schedule">Send — hold to schedule</string>
+    <string name="media_insert_refused">That can't be sent here</string>
+
+    <!-- Composer format bar. Icon-only buttons, so these are content descriptions and never
+         visible labels: the four glyphs read the same in every language, and only the screen
+         reader needs the word. -->
+    <string name="cd_format_bold">Bold</string>
+    <string name="cd_format_italic">Italic</string>
+    <string name="cd_format_strike">Strikethrough</string>
+    <string name="cd_format_mono">Monospace</string>
+
+    <!-- Media confirm step (MediaSheet) -->
+    <string name="cd_discard_attachment">Discard attachment</string>
+    <string name="cd_send_attachment">Send attachment</string>
+
+    <!-- Reply / edit strips -->
+    <string name="cd_cancel_reply">Cancel reply</string>
+    <string name="placeholder_edit_message">Edit message</string>
+    <string name="cd_cancel_edit">Cancel edit</string>
+    <string name="cd_save_edit">Save edit</string>
+
+    <!-- Scheduled strip -->
+    <string name="scheduled_not_sent">not sent</string>
+    <string name="scheduled_queued">queued</string>
+    <string name="cd_cancel_scheduled_message">Cancel scheduled message</string>
+
+    <!-- Schedule sheet -->
+    <string name="send_later">Send later</string>
+    <string name="cd_cancel_scheduling">Cancel scheduling</string>
+    <string name="placeholder_minutes_from_now">Minutes from now</string>
+    <string name="action_schedule">Schedule</string>
+    <string name="schedule_refusal_too_soon">At least a minute from now.</string>
+    <string name="schedule_refusal_too_far">At most a year from now.</string>
+    <string name="schedule_sends_at">Sends %1$s</string>
+
+    <!-- Forward sheet -->
+    <string name="forward_to">Forward to</string>
+    <string name="action_send">Send</string>
+    <string name="forward_limit_reached">Five at a time — deselect one to choose another.</string>
+    <string name="forward_limit_hint">Up to %1$d conversations at a time.</string>
+
+    <!-- Message info sheet -->
+    <string name="message_info">Message info</string>
+    <string name="checking">Checking…</string>
+    <string name="message_info_failed">Couldn't load this.</string>
+    <string name="retry">Retry</string>
+    <string name="message_info_nobody_yet">Nobody has received this yet.</string>
+    <string name="section_read">Read</string>
+    <string name="section_delivered">Delivered</string>
+
+    <!-- Bubble status -->
+    <string name="status_edited">edited</string>
+
+    <!-- Bubble long-press menu -->
+    <string name="action_copy">Copy</string>
+    <string name="action_reply">Reply</string>
+    <string name="action_forward">Forward</string>
+    <string name="action_edit">Edit</string>
+
+    <!-- Deleted message (composable render site; EventText.MESSAGE_DELETED const stays English
+         for the pure quoteText()/notification/export vocabulary and its tests) -->
+    <string name="message_deleted">This message was deleted</string>
+
+    <!-- Thread screen -->
+    <string name="thread">Thread</string>
+    <string name="composer_reply_hint">Reply</string>
+    <string name="cd_send_reply">Send reply</string>
+
+    <!-- Voice attachment -->
+    <string name="action_pause">Pause</string>
+    <string name="action_play">Play</string>
+
+    <!-- Document / media attachment -->
+    <string name="action_share">Share</string>
+
+    <!-- Avatar control -->
+    <string name="action_change_photo">Change photo</string>
+    <string name="action_remove_photo">Remove photo</string>
+
+    <!-- Media viewer -->
+    <string name="cd_close_viewer">Close viewer</string>
+
+    <!-- Gallery -->
+    <string name="gallery_empty">Nothing here yet</string>
+
+    <!-- Create group -->
+    <string name="new_group">New group</string>
+    <string name="placeholder_group_name">Group name</string>
+    <string name="add">Add</string>
+    <string name="cd_remove_member">Remove member</string>
+    <string name="action_create_group">Create group</string>
+
+    <!-- Member list -->
+    <string name="member_count_one">1 member</string>
+    <string name="member_count_many">%1$d members</string>
+    <string name="cd_save_group_name">Save group name</string>
+    <string name="action_leave_group">Leave group</string>
+    <string name="action_demote">Demote</string>
+    <string name="action_promote">Promote</string>
+    <string name="tag_admin">Admin</string>
+
+    <!-- Settings -->
+    <string name="settings">Settings</string>
+    <string name="starred_messages">Starred messages</string>
+    <string name="section_privacy">Privacy</string>
+    <string name="privacy_not_blocked_anyone">You haven't blocked anyone.</string>
+    <string name="action_link_a_device">Link a device</string>
+    <string name="tag_this_device">This device</string>
+    <string name="last_seen_at">last seen %1$s</string>
+    <string name="last_seen_unknown">last seen unknown</string>
+    <string name="action_revoke">Revoke</string>
+    <string name="action_sign_out">Sign out</string>
+
+    <!-- Settings hub and its pages. Notifications, Privacy, Profile and Starred reuse the keys
+         the flat page already had; these are the rows that had none. -->
+    <string name="settings_chats">Chats</string>
+    <string name="settings_linked_devices">Linked devices</string>
+    <string name="settings_help">Help</string>
+    <string name="settings_blocked_contacts">Blocked contacts</string>
+    <!-- Shared with the web client's identical key; the sign-in line's link text, the settings
+         hub row's title, and the policy-update notice's link all read this one string. -->
+    <string name="privacy_policy">Privacy Policy</string>
+    <!-- The chat list's one-time, dismissible notice on a policy version bump. -->
+    <string name="policy_updated">We've updated our %1$s</string>
+    <string name="policy_notice_dismiss">Dismiss</string>
+    <!-- The language of THIS locale, as the policy page names it: every link to /privacy asks
+         for ?lang= plus this, so a reader lands on the text in the language the app is shown in.
+         A code, not copy: translate it to the locale's own code. -->
+    <string name="privacy_policy_lang">en</string>
+    <!-- The count a hub row carries. Translated because bracket conventions are not universal. -->
+    <string name="settings_row_count">(%1$d)</string>
+
+    <!-- Stage O: the hub's three groups. -->
+    <string name="settings_group_yours">Yours</string>
+    <string name="settings_group_preferences">Preferences</string>
+    <string name="settings_group_account">Account</string>
+    <!-- Each row's standing one-liner: what it says when the hub has nothing truer to say. They
+         name what is BEHIND the row, so a reader can choose without opening it. -->
+    <string name="settings_desc_starred">Messages you kept</string>
+    <!-- Corrected: NotificationsScreen has no previews control, so "previews" is a promise this
+         row does not keep. -->
+    <string name="settings_desc_notifications">Sounds, and pause everything</string>
+    <string name="settings_desc_privacy">Last seen, read receipts, two-step PIN</string>
+    <string name="settings_desc_chats">The wallpaper behind every conversation</string>
+    <string name="settings_desc_devices">Everywhere you are signed in</string>
+    <string name="settings_desc_help">This build, and how to report a problem</string>
+    <string name="settings_desc_disclosure">What Skein collects and how it is used</string>
+    <string name="settings_desc_sign_out">Revokes this device everywhere</string>
+    <!-- And what a row says instead once the hub HAS read the state. Absent rather than guessed
+         while it has not: see privacyFacts(). -->
+    <string name="settings_summary_paused">Paused until %1$s</string>
+    <string name="settings_summary_receipts_off">Read receipts off</string>
+    <string name="settings_summary_last_seen_hidden">Last seen hidden</string>
+    <string name="settings_summary_pin_on">Two-step PIN on</string>
+
+    <!-- Stage U: the version gate. Shown over everything when this build is below the floor the
+         server states. The body promises the data is still there because the alternative reading
+         - that updating is how you lose your messages - is the one that makes people refuse. -->
+    <string name="update_required_title">Update Skein to carry on</string>
+    <string name="update_required_body">This version is too old for the server it talks to. Update, and everything is exactly where you left it.</string>
+    <string name="update_action">Update</string>
+    <!-- When the server states a floor but names nowhere to get the new build, and on a Play
+         install, where Play runs its own update flow over this screen. -->
+    <string name="update_required_no_link">Update Skein from wherever you installed it.</string>
+    <!-- The non-blocking half, on Settings > Help. -->
+    <string name="update_available">A newer version is available</string>
+    <string name="update_up_to_date">Skein is up to date</string>
+    <string name="sign_out_confirm_title">Sign out?</string>
+    <string name="sign_out_confirm_body">This device will be signed out and removed from your linked devices. Its copy of your conversations is deleted from this phone, unsent messages included. You'll need the emailed code to sign in here again.</string>
+
+    <!-- Account deletion. The web dictionary uses these SAME key names, with `{username}` where
+         Android has `%1$s`, so no key needs a trailing comment naming its twin. The confirmation
+         is three paragraphs, and it is three keys on both clients rather than one string with
+         line breaks, so neither client has to split a string the other renders whole. -->
+    <string name="deleted_account">Deleted account</string>
+    <!-- The self conversation every account holds: a dm whose only member is its owner, with no
+         peer to take a name from. The web client's `saved_messages`, word for word. -->
+    <string name="saved_messages">Saved messages</string>
+    <string name="settings_delete_account">Delete account</string>
+    <string name="settings_desc_delete_account">Ends your account everywhere, for good</string>
+    <string name="delete_account_confirm_title">Delete your account?</string>
+    <string name="delete_account_confirm_gone">This can't be undone. You'll be signed out everywhere. Your name, photo, About text and email are removed, along with your saved messages and your status.</string>
+    <string name="delete_account_confirm_stays">Messages you've sent to other people stay in their chats, shown as from a deleted account. Your username stays reserved, so nobody else can take it.</string>
+    <string name="delete_account_confirm_export">To keep a copy of a chat, use Export chat on your phone first.</string>
+    <string name="delete_account_confirm_prompt">Type your username, %1$s, to confirm.</string>
+    <string name="delete_account_failed">Your account wasn't deleted. Check your connection and try again.</string>
+
+    <!-- Settings &gt; Help -->
+    <string name="help_version">Version</string>
+    <string name="help_report_problem">Report a problem</string>
+    <string name="help_report_note">Tell us what went wrong. The report carries the app version and a few timings from this device — never your messages.</string>
+    <string name="help_report_placeholder">What happened?</string>
+    <string name="action_send_report">Send report</string>
+    <string name="help_report_sent">Report sent. Quote %1$s if you get in touch.</string>
+
+    <!-- Settings &gt; Help &gt; Acknowledgements. The credit sentences and licence texts
+         themselves are catalog/static DATA, not UI chrome, and are deliberately plain strings
+         rather than resources — EventText.kt's own header states the same rule for
+         "GIF"/"Sticker". Only the page's own chrome is a resource. -->
+    <string name="settings_acknowledgements">Acknowledgements</string>
+    <string name="acknowledgements_licence">Licence</string>
+
+    <!-- Link device screen -->
+    <string name="link_device_warning_body">A linked device can read all your conversations, including everything already in them.</string>
+    <string name="link_device_refused">That code didn't work. Ask for a new one on the device you're linking.</string>
+    <string name="link_device_unreachable">Couldn't reach Skein. Check your connection and try again.</string>
+    <string name="action_scan_qr">Scan QR code</string>
+    <string name="link_device_or_enter">or enter the code shown on that device</string>
+    <string name="placeholder_pairing_code">Pairing code</string>
+    <string name="link_warning_banner">A link tried to start device linking. Links can't link devices. Only enter a code you can see on a device you're holding.</string>
+    <string name="link_confirm_title">Link this device?</string>
+    <string name="link_confirm_body">A new device will be able to read all your conversations, including everything already in them.</string>
+    <string name="link_confirm_hint">Only continue if this code is on a device you're holding.</string>
+    <string name="action_link_device">Link device</string>
+
+    <!-- Presence visibility row -->
+    <string name="last_seen_and_online">Last seen and online</string>
+    <string name="presence_visibility_note">If you choose Nobody, people you chat with can't see when you were last around — and you won't be able to see theirs either.</string>
+    <string name="presence_everyone">People you chat with</string>
+    <string name="presence_nobody">Nobody</string>
+
+    <!-- Wallpaper default row -->
+    <string name="wallpaper_default_note">Applies to every chat without one of its own</string>
+
+    <!-- Notifications section -->
+    <string name="section_notifications">Notifications</string>
+    <string name="notifications_pause_all">Pause all notifications on this device</string>
+    <string name="notifications_paused">Notifications paused</string>
+    <string name="notifications_paused_until">until %1$s</string>
+    <string name="action_resume">Resume</string>
+    <string name="notifications_still_arrive">Messages still arrive and stay unread while paused.</string>
+    <string name="notifications_sounds_importance">Sounds and importance</string>
+    <string name="notifications_sounds_hint">Per category, in your device settings</string>
+
+    <!-- Profile section -->
+    <string name="section_profile">Profile</string>
+    <string name="tag_saved">Saved</string>
+    <string name="placeholder_about">About</string>
+    <string name="cd_save_profile">Save profile</string>
+    <string name="call_incoming_title">Incoming call</string>
+    <string name="call_answer">Answer</string>
+    <string name="call_decline">Decline</string>
+    <string name="call_outgoing">Calling…</string>
+    <string name="call_connecting">Connecting…</string>
+    <string name="call_hang_up">Hang up</string>
+    <string name="call_mute">Mute</string>
+    <string name="call_unmute">Unmute</string>
+    <string name="call_speaker">Speaker</string>
+    <string name="call_ended_completed">Call ended</string>
+    <string name="call_ended_declined">Call declined</string>
+    <string name="call_ended_missed">No answer</string>
+    <string name="call_ended_cancelled">Call cancelled</string>
+    <string name="call_ended_busy">Busy</string>
+    <string name="call_ended_failed">Call failed</string>
+    <!-- A sentence rather than a label, unlike every reason above it, because it is the one
+         ending the user could otherwise misread as an ordinary failure: it names what was
+         protected and states that nothing was connected. -->
+    <string name="call_ended_relay_unavailable">Relay unavailable — your IP would have been exposed, so the call was not placed</string>
+    <string name="call_cd_voice_call">Voice call</string>
+    <string name="call_cd_video_call">Video call</string>
+    <string name="call_incoming_video_title">Incoming video call</string>
+    <string name="call_camera_off">Camera off</string>
+    <string name="call_camera_on">Camera on</string>
+    <string name="call_flip_camera">Flip</string>
+    <string name="gallery_media">Media</string>
+    <string name="gallery_docs">Docs</string>
+    <string name="gallery_voice">Voice</string>
+    <string name="pause_1_hour">1 hour</string>
+    <string name="pause_8_hours">8 hours</string>
+    <string name="pause_24_hours">24 hours</string>
+    <string name="attach_poll">Poll</string>
+    <string name="poll_new">New poll</string>
+    <string name="poll_question">Question</string>
+    <string name="poll_option">Option %1$d</string>
+    <string name="poll_allow_multiple">Allow more than one choice</string>
+    <string name="poll_create">Create</string>
+    <string name="poll_close_action">Close poll</string>
+    <string name="pin_bar_attachment">Pinned attachment</string>
+    <string name="contact_card_unknown">Contact</string>
+    <string name="attach_contact">Contact</string>
+    <string name="attach_location">Location</string>
+    <string name="location_refused">Location unavailable — check the permission and try again</string>
+    <string name="location_confirm_title">Send your current location?</string>
+    <string name="location_confirm_note">Everyone in this chat will see this spot.</string>
+    <string name="location_confirm_map">Show on map</string>
+    <string name="contact_picker_title">Share a contact</string>
+    <string name="action_disappearing">Disappearing messages</string>
+    <string name="disappear_off">Off</string>
+    <string name="disappear_24h">24 hours</string>
+    <string name="disappear_7d">7 days</string>
+    <string name="disappear_90d">90 days</string>
+    <string name="disappear_note">New messages in this chat will be deleted for everyone after the selected time. The transcript records every change.</string>
+    <string name="sticker_empty">No sticker packs yet — check your connection and reopen</string>
+    <string name="story_mine">My status</string>
+    <string name="story_compose_title">New status</string>
+    <string name="story_text_hint">Type a status</string>
+    <string name="story_pick_photo">Photo</string>
+    <string name="story_post">Post</string>
+    <string name="story_photo_ready">Photo selected — add a caption if you like</string>
+    <string name="story_caption_hint">Caption (optional)</string>
+    <string name="story_viewers_title">Viewed by</string>
+    <string name="story_viewers_count">%1$d views</string>
+    <string name="story_viewers_loading">Loading…</string>
+    <string name="story_viewers_none">No views yet</string>
+    <string name="story_post_failed">Could not post — check your connection and try again</string>
+    <string name="story_video_refused">Status supports photos only for now</string>
+
+    <!-- Settings > Privacy: read receipts. The note states the reciprocity because the setting
+         IS reciprocal — a user who reads only "others won't see" would be told half of what
+         turning it off costs them. -->
+    <string name="read_receipts">Read receipts</string>
+    <string name="read_receipts_note">If turned off, you won't see read receipts from other people either. Group chats are not affected.</string>
+
+    <!-- Settings > Two-step PIN. The note names the absence of recovery: v1 has no bypass, so
+         the one warning a user gets is before they arm it. -->
+    <string name="section_two_step_pin">Two-step PIN</string>
+    <string name="two_step_pin_title">Ask for a PIN on new devices</string>
+    <string name="two_step_pin_note">A six-digit PIN that a new device must enter after the emailed code. There is no way to recover it — forget it and you can't sign in on a new device.</string>
+    <string name="action_set_pin">Set PIN</string>
+    <string name="action_change_pin">Change PIN</string>
+    <string name="action_turn_off_pin">Turn off PIN</string>
+    <string name="label_six_digit_pin">Six-digit PIN</string>
+    <string name="pin_invalid_six_digits">Enter exactly six digits.</string>
+
+    <!-- Auth: the PIN step, entered on 409 pin_required. The lockout wording names no interval —
+         the server's is configurable and its refusal carries retry_after. -->
+    <string name="auth_tagline_pin">One more step</string>
+    <string name="auth_pin_notice">This account is protected by a six-digit PIN. Enter it to finish signing in on this device.</string>
+    <string name="label_pin">PIN</string>
+    <string name="auth_pin_wrong">That PIN is wrong. Try again.</string>
+    <string name="auth_pin_locked">Too many wrong PINs. Wait a few minutes and try again.</string>
+
+    <!-- Group details: description -->
+    <string name="label_group_description">Description</string>
+    <string name="placeholder_group_description">Add a group description</string>
+    <string name="action_save_description">Save description</string>
+
+    <!-- Group details: permissions. The two sub-notes are shared by both rows — each toggle
+         reads as its label plus whichever state it is in. -->
+    <string name="section_permissions">Permissions</string>
+    <string name="permission_send_messages">Send messages</string>
+    <string name="permission_edit_group_info">Edit group info</string>
+    <string name="permission_all_members">All members</string>
+    <string name="permission_admins_only">Admins only</string>
+
+    <!-- Group details: invite link -->
+    <string name="section_invite_link">Invite link</string>
+    <string name="action_share_link">Share link</string>
+    <string name="action_copy_link">Copy link</string>
+    <string name="action_reset_invite_link">Reset link</string>
+    <string name="action_revoke_invite_link">Revoke link</string>
+    <string name="invite_link_note">Anyone with this link can join the group. Reset it and the old link stops working.</string>
+    <string name="invite_link_admins_only">Only admins can see or change the invite link.</string>
+
+    <!-- Chat list: joining by invite link. Two refusals, because the client can tell them apart:
+         a preview that came back empty is a dead code, a join that failed is not. -->
+    <string name="action_join_with_link">Join with link</string>
+    <string name="join_link_title">Join with link</string>
+    <string name="label_invite_link">Invite link or code</string>
+    <string name="join_link_invalid">That link didn't work. Check it, or ask for a new one.</string>
+    <string name="join_link_failed">Couldn't join. Check your connection and try again.</string>
+    <string name="action_join_group">Join group</string>
+    <string name="invite_member_count">%1$s members</string>
+
+    <!-- Chat lock -->
+    <string name="action_lock_chat">Lock chat</string>
+    <string name="action_unlock_chat">Unlock chat</string>
+    <string name="locked_chats">Locked chats</string>
+    <string name="locked_chats_note">Notifications from a locked chat show neither who sent them nor what they say.</string>
+    <string name="locked_chats_unavailable">Set a screen lock on this device to lock chats.</string>
+    <string name="empty_locked_chats">No locked chats</string>
+
+    <!-- Composer: announcement group (members_can_send off) -->
+    <string name="composer_admins_only">Only admins can send messages</string>
+    <!-- Group details: the four states the invite section renders. The code is fetched on
+         demand, so "no link" and "not asked yet" are different strings — a row that said "no
+         link" before looking would be asserting something it had not checked. -->
+    <string name="action_show_invite_link">Show invite link</string>
+    <string name="action_create_invite_link">Create link</string>
+    <string name="invite_link_none">No invite link</string>
+    <string name="empty_group_description">No description</string>
+    <string name="two_step_on">On</string>
+    <string name="two_step_off">Off</string>
+
+    <!-- `action_copy_link` / `action_share_link` above are reused rather than duplicated -
+         copying a link is the same act whether the link is a group's or a person's. -->
+    <string name="my_link_and_qr">My link and QR</string>
+    <string name="cd_my_qr">QR code for your profile link</string>
+    <string name="user_preview_title">Profile</string>
+    <!-- The lookup's 404, said as it means. Deliberately NOT "this user does not exist": the
+         endpoint answers the same refusal for a provisional account, and the client is not the
+         oracle that tells the two apart. -->
+    <string name="user_preview_missing">No one by that name</string>
+    <!-- NOT the same sentence as `user_preview_missing` above, and the difference is the point:
+         that 404 is an answer about a person, this is the admission that we never got one. Said
+         this way the reader retries instead of concluding that the handle they were given is
+         wrong. `retry` is reused rather than duplicated. -->
+    <string name="user_preview_unreachable">Couldn't load this profile. Check your connection and try again.</string>
+    <string name="new_chat_unreachable">Couldn't reach the server. Check your connection and try again.</string>
+    <string name="user_preview_failed">Couldn't open the chat. Check your connection and try again.</string>
+    <string name="action_message">Message</string>
+
+    <!-- Message requests. The destination row, its screen, and the two notices in the
+         conversation. The banner's line is about what the sender WANTS rather than about what
+         they have done: nothing has been let through, and the reader is being asked to decide
+         rather than told about an event. -->
+    <string name="message_requests">Message requests</string>
+    <string name="message_requests_note">These people are not in your chat list. Reply to one and they can message you from then on.</string>
+    <string name="empty_message_requests">No message requests</string>
+    <string name="request_wants_to_message">wants to send you messages.</string>
+    <string name="action_accept_request">Accept</string>
+    <string name="request_pending_note">They haven't accepted your request yet.</string>
+
+    <!-- Reporting a person or a message. The privacy line is not reassurance — it is the shape
+         of the request, which carries ids and a reason and no message text at all. -->
+    <string name="action_report">Report</string>
+    <string name="action_report_handle">Report @%1$s</string>
+    <string name="action_report_message">Report message</string>
+    <string name="report_user_title">Report %1$s</string>
+    <string name="report_message_title">Report this message</string>
+    <string name="report_note_privacy">A report says who and where. It does not send the message text.</string>
+    <string name="report_reason_spam">Spam</string>
+    <string name="report_reason_harassment">Harassment</string>
+    <string name="report_reason_other">Something else</string>
+    <string name="label_report_note">Add a note (optional)</string>
+    <string name="report_filed">Reported. Quote %1$s if you get in touch.</string>
+    <string name="report_block_offer">Block them too?</string>
+    <string name="action_not_now">Not now</string>
+    <string name="report_failed">Couldn't send that report. Try again in a little while.</string>
+
+    <!-- Settings > Privacy > Calls. The note is ONE sentence carrying both halves of the
+         trade-off — what it hides and what it costs — because a privacy control whose cost is
+         not stated is one people turn on and then blame for slow calls. -->
+    <string name="section_calls">Calls</string>
+    <string name="force_relay_title">Protect my IP in calls</string>
+    <string name="force_relay_note">Every call goes through Skein's relay, so the other person never sees your IP address — slightly slower to connect.</string>
+    <!-- Welcome. The privacy policy (GET /privacy) is the only place data handling is described,
+         and what these screens may NOT say is as load-bearing as what they say: No padlock, no
+         "encrypted", no "private". `copy.md` in the change carries the banned list with the
+         reason each phrase is false here. -->
+    <string name="welcome_search_title">Find anything you have ever said</string>
+    <string name="welcome_search_body">Search every message, not just the recent ones. Narrow it down with from:, in:, has:link and before: when you know roughly where to look.</string>
+    <string name="welcome_threads_title">Replies that do not bury the room</string>
+    <string name="welcome_threads_body">Reply to any message and the conversation branches off. The group chat keeps moving, and the side conversation is still there when you want it.</string>
+    <string name="welcome_organise_title">Built for two hundred conversations, not twenty</string>
+    <string name="welcome_organise_body">Folders, pins, stars and locked chats, so the list still makes sense when it is long.</string>
+    <string name="welcome_next">Next</string>
+    <string name="welcome_start">Get started</string>
+    <string name="welcome_skip">Skip</string>
+    <!-- The page dots' state description: the dots themselves carry no semantics of their own
+         (clearAndSetSemantics on the row), so a screen reader announces this sentence for the
+         whole indicator instead of three unlabelled shapes. -->
+    <string name="welcome_page_indicator">Page %1$d of %2$d</string>
+
+    <!-- The word is PIN, never "passcode"; the app-lock PIN is never a bare "PIN" where it could
+         be read as the Two-step PIN; the decoy is never named. -->
+    <string name="app_lock_prompt">Enter your app lock PIN</string>
+    <string name="app_lock_wrong">Incorrect PIN</string>
+    <string name="app_lock_locked_for">Try again in %1$s</string>
+    <string name="app_lock_use_fingerprint">Use fingerprint</string>
+    <string name="app_lock_forgot">Forgot PIN?</string>
+    <string name="app_lock_forgot_title">Sign out to reset?</string>
+    <string name="app_lock_forgot_body">This signs you out on this device and removes its copy of your chats. Sign in again to get them back.</string>
+    <string name="app_lock_forgot_prompt">Type RESET to confirm.</string>
+    <string name="app_lock_forgot_confirm">Sign out</string>
+
+    <string name="settings_app_lock">App lock</string>
+    <string name="settings_desc_app_lock">Ask for a PIN to open the app on this phone</string>
+    <string name="app_lock_not_two_step">This PIN opens the app on this phone. It is not your Two-step PIN, which is asked when you sign in on a new device.</string>
+    <string name="app_lock_turn_on">Turn on app lock</string>
+    <string name="app_lock_choose">Choose a PIN</string>
+    <string name="app_lock_confirm">Enter it again</string>
+    <string name="app_lock_current">Enter your current app lock PIN</string>
+    <string name="app_lock_change">Change app lock PIN</string>
+    <string name="app_lock_turn_off">Turn off app lock</string>
+    <string name="app_lock_must_differ">Choose a different PIN</string>
+    <string name="app_lock_recommend_pin">Turn on the Two-step PIN too. Then signing back in on this phone needs more than your email.</string>
+
+    <string name="app_lock_timeout_title">Lock the app</string>
+    <string name="app_lock_timeout_immediately">Immediately</string>
+    <string name="app_lock_timeout_1min">After 1 minute</string>
+    <string name="app_lock_timeout_5min">After 5 minutes</string>
+
+    <string name="app_lock_fingerprint">Unlock with fingerprint</string>
+    <string name="app_lock_fingerprint_note">Every fingerprint saved on this phone can open the app. If a new one is added, this turns itself off.</string>
+    <string name="app_lock_fingerprint_unavailable">Save a fingerprint in your phone settings to use this.</string>
+    <string name="app_lock_fingerprint_reset">The fingerprints saved on this phone changed, so fingerprint unlock was turned off.</string>
+
+    <string name="app_lock_second_add">Add a second PIN</string>
+    <string name="app_lock_second_explain">A second PIN opens the app with none of your chats. Enter it when you would rather not show them.</string>
+    <string name="app_lock_second_change">Change the second PIN</string>
+    <string name="app_lock_second_remove">Remove the second PIN</string>
+    <string name="app_lock_second_added_fingerprint">Your fingerprint still opens your chats. You can change that below.</string>
+    <string name="app_lock_second_remove_fingerprint">Your fingerprint opens the app with no chats, so fingerprint unlock will turn off too.</string>
+
+    <string name="app_lock_fingerprint_opens">Fingerprint opens</string>
+    <string name="app_lock_fingerprint_opens_chats">Your chats</string>
+    <string name="app_lock_fingerprint_opens_empty">The app with no chats</string>
+    <string name="app_lock_fingerprint_opens_note">Every saved fingerprint opens the same thing. If someone could make you touch the sensor, choose the app with no chats. Then only your app lock PIN opens your chats.</string>
+    <string name="app_lock_mismatch">The PINs don't match</string>
+    <string name="app_lock_changed">App lock PIN changed</string>
+    <!-- What TalkBack announces, once, when a lockout starts: a duration, never a clock time. -->
+    <plurals name="app_lock_locked_seconds">
+        <item quantity="one">Try again in %1$d second</item>
+        <item quantity="other">Try again in %1$d seconds</item>
+    </plurals>
+    <plurals name="app_lock_locked_minutes">
+        <item quantity="one">Try again in %1$d minute</item>
+        <item quantity="other">Try again in %1$d minutes</item>
+    </plurals>
+    <!-- the transcript -->
+
+    <plurals name="unread_divider">
+        <item quantity="one">%1$d unread message</item>
+        <item quantity="other">%1$d unread messages</item>
+    </plurals>
+    <string name="cd_scroll_to_latest">Go to the latest messages</string>
+    <plurals name="cd_new_messages">
+        <item quantity="one">%1$d new message</item>
+        <item quantity="other">%1$d new messages</item>
+    </plurals>
+
+    <!-- The weekday within six days; the day and month this year; the year before. -->
+    <string name="weekday_monday">Monday</string>
+    <string name="weekday_tuesday">Tuesday</string>
+    <string name="weekday_wednesday">Wednesday</string>
+    <string name="weekday_thursday">Thursday</string>
+    <string name="weekday_friday">Friday</string>
+    <string name="weekday_saturday">Saturday</string>
+    <string name="weekday_sunday">Sunday</string>
+    <string name="month_january">January</string>
+    <string name="month_february">February</string>
+    <string name="month_march">March</string>
+    <string name="month_april">April</string>
+    <string name="month_may">May</string>
+    <string name="month_june">June</string>
+    <string name="month_july">July</string>
+    <string name="month_august">August</string>
+    <string name="month_september">September</string>
+    <string name="month_october">October</string>
+    <string name="month_november">November</string>
+    <string name="month_december">December</string>
+    <!-- %1$d day of month, %2$s month name, %3$d year. -->
+    <string name="date_day_month">%1$d %2$s</string>
+    <string name="date_day_month_year">%1$d %2$s %3$d</string>
+
+    <string name="meta_mine">Sent %1$s, %2$s</string>
+    <string name="meta_theirs">Received %1$s</string>
+    <string name="meta_mine_queued">Waiting to send, %1$s</string>
+    <string name="meta_mine_failed">Not sent, %1$s</string>
+    <string name="meta_mine_deleted">Sent %1$s</string>
+    <string name="meta_theirs_from">Received %1$s from %2$s</string>
+    <string name="meta_state_sent">sent</string>
+    <string name="meta_state_delivered">delivered</string>
+    <string name="meta_state_read">read</string>
+    <string name="meta_starred">starred</string>
+    <string name="meta_disappearing">disappears</string>
+    <string name="meta_not_sent">Not sent</string>
+
+    <string name="quote_you">You</string>
+    <string name="cd_quote_jump">Go to the original message</string>
+
+    <string name="album_more">+%1$d</string>
+    <plurals name="cd_album">
+        <item quantity="one">Album, %1$d item</item>
+        <item quantity="other">Album, %1$d items</item>
+    </plurals>
+
+    <!-- selection -->
+
+    <string name="cd_clear_selection">Clear selection</string>
+    <plurals name="cd_selected_count">
+        <item quantity="one">%1$d selected</item>
+        <item quantity="other">%1$d selected</item>
+    </plurals>
+    <string name="action_star">Star</string>
+    <string name="action_unstar">Unstar</string>
+    <string name="action_reply_in_thread">Reply in thread</string>
+    <plurals name="action_view_thread">
+        <item quantity="one">View thread (%1$d)</item>
+        <item quantity="other">View thread (%1$d)</item>
+    </plurals>
+    <plurals name="action_view_thread_at_least">
+        <item quantity="one">View thread (%1$d+)</item>
+        <item quantity="other">View thread (%1$d+)</item>
+    </plurals>
+    <string name="action_select_text">Select text</string>
+    <string name="copied">Copied</string>
+
+    <string name="delete_confirm_title">Delete message?</string>
+    <plurals name="delete_confirm_title_many">
+        <item quantity="one">Delete %1$d message?</item>
+        <item quantity="other">Delete %1$d messages?</item>
+    </plurals>
+    <string name="delete_confirm_everyone_body">It will be deleted for everyone in this chat.</string>
+    <string name="action_delete_for_everyone">Delete for everyone</string>
+    <string name="delete_unsent_title">Delete this unsent message?</string>
+
+    <!-- reactions -->
+
+    <string name="cd_more_reactions">More reactions</string>
+    <string name="cd_remove_reaction">Remove reaction</string>
+    <string name="reactions_title">Reactions</string>
+    <string name="reactions_all">All %1$d</string>
+    <string name="reactions_tap_to_remove">Tap to remove</string>
+    <!-- %1$d the total, %2$s the list, e.g. "😍 2, 👍 2, 🔥 1". -->
+    <plurals name="cd_reactions">
+        <item quantity="one">%1$d reaction: %2$s</item>
+        <item quantity="other">%1$d reactions: %2$s</item>
+    </plurals>
+
+    <!-- links -->
+
+    <string name="link_open">Open link</string>
+    <string name="link_copy">Copy link</string>
+    <string name="phone_call">Call</string>
+    <string name="phone_copy">Copy number</string>
+    <string name="email_send">Send email</string>
+    <string name="email_copy">Copy address</string>
+    <string name="cd_link_action">Open link: %1$s</string>
+
+    <!-- the header -->
+
+    <string name="header_typing">typing…</string>
+    <string name="header_typing_one">%1$s is typing…</string>
+    <string name="header_typing_two">%1$s and %2$s are typing…</string>
+    <string name="header_typing_many">%1$d people are typing…</string>
+    <string name="header_online">online</string>
+    <string name="header_last_seen_today">last seen today at %1$s</string>
+    <string name="header_last_seen_yesterday">last seen yesterday at %1$s</string>
+    <!-- %1$s is a date_day_month or date_day_month_year phrase. -->
+    <string name="header_last_seen_date">last seen %1$s</string>
+    <plurals name="header_members">
+        <item quantity="one">%1$d member</item>
+        <item quantity="other">%1$d members</item>
+    </plurals>
+    <string name="connection_waiting">Waiting for network…</string>
+    <string name="connection_connecting">Connecting…</string>
+
+    <!-- the composer -->
+
+    <string name="editing_label">Editing</string>
+    <string name="cd_emoji">Emoji</string>
+    <string name="cd_keyboard">Keyboard</string>
+    <string name="cd_attach_file">Attach</string>
+    <string name="cd_camera">Camera</string>
+    <string name="cd_record_voice">Record voice message. Hold to record</string>
+
+    <string name="voice_slide_to_cancel">Slide to cancel</string>
+    <string name="voice_hold_hint">Hold to record, release to send</string>
+    <string name="cd_voice_lock">Slide up to keep recording</string>
+    <string name="cd_voice_delete">Delete recording</string>
+    <string name="cd_voice_stop">Stop and review</string>
+    <string name="cd_voice_send">Send voice message</string>
+
+    <string name="panel_tab_emoji">Emoji</string>
+    <string name="panel_tab_stickers">Stickers</string>
+    <string name="panel_tab_gifs">GIFs</string>
+    <string name="panel_recent">Recent</string>
+    <string name="gif_recent_empty">GIFs you send and receive appear here.</string>
+    <string name="gif_search_keyboard">Search GIFs with your keyboard</string>
+    <string name="cd_backspace">Delete</string>
+    <string name="cd_sticker_credits">Sticker credits</string>
+
+    <string name="attach_document">Document</string>
+    <string name="attach_camera">Camera</string>
+    <string name="attach_video">Video</string>
+    <string name="attach_gallery">Gallery</string>
+    <string name="attach_send_hd">Send in HD</string>
+    <string name="camera_permission_off">Camera access is off. Allow it in Settings to take photos here.</string>
+    <string name="media_too_large">%1$s is too large to send: %2$s (max %3$s)</string>
+    <string name="media_over_limit">%1$s is over the %2$s limit</string>
+    <string name="attach_voice_kind">Voice message</string>
+    <plurals name="pick_over_limit">
+        <item quantity="one">Up to 30 can be sent at once. %1$d item was left out.</item>
+        <item quantity="other">Up to 30 can be sent at once. %1$d items were left out.</item>
+    </plurals>
+    <plurals name="pick_left_out_some">
+        <item quantity="one">%1$d item was left out.</item>
+        <item quantity="other">%1$d items were left out.</item>
+    </plurals>
+    <string name="mic_permission_off">Microphone access is off. Allow it in Settings to record voice messages.</string>
+    <plurals name="pick_left_out">
+        <item quantity="one">%1$d item was too large to send and was left out.</item>
+        <item quantity="other">%1$d items were too large to send and were left out.</item>
+    </plurals>
+
+    <string name="preview_caption_hint">Add a caption…</string>
+    <string name="cd_preview_add">Add more</string>
+    <string name="cd_preview_remove">Remove this item</string>
+    <string name="preview_hd_badge">HD</string>
+    <string name="cd_preview_send_to">Send to %1$s</string>
+    <string name="cd_preview_photo">Photo %1$d of %2$d</string>
+    <string name="cd_preview_video">Video %1$d of %2$d</string>
+    <string name="cd_preview_gif">GIF %1$d of %2$d</string>
+    <string name="cd_recent_gif">GIF, %1$d of %2$d</string>
+    <string name="preview_preparing">Preparing %1$d of %2$d…</string>
+    <plurals name="preview_discard_title">
+        <item quantity="one">Discard %1$d item?</item>
+        <item quantity="other">Discard %1$d items?</item>
+    </plurals>
+    <string name="action_discard">Discard</string>
+
+    <!-- chat-row swipe actions -->
+
+    <string name="chat_archived">Chat archived</string>
+    <string name="chat_unarchived">Chat unarchived</string>
+    <plurals name="chats_archived">
+        <item quantity="one">%1$d chat archived</item>
+        <item quantity="other">%1$d chats archived</item>
+    </plurals>
+    <plurals name="chats_unarchived">
+        <item quantity="one">%1$d chat unarchived</item>
+        <item quantity="other">%1$d chats unarchived</item>
+    </plurals>
+    <string name="action_undo">Undo</string>
+</resources>

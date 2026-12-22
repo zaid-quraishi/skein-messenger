@@ -1,0 +1,154 @@
+<?xml version="1.0" encoding="utf-8"?>
+<manifest xmlns:android="http://schemas.android.com/apk/res/android">
+
+    <uses-permission android:name="android.permission.INTERNET" />
+    <uses-permission android:name="android.permission.POST_NOTIFICATIONS" />
+    <!-- Voice notes. The ONLY dangerous permission media adds: the photo and document pickers
+         deliberately use contracts that grant a content URI instead of storage access, so there
+         is no READ_EXTERNAL_STORAGE / READ_MEDIA_* here on any API level. Requested at the
+         moment the microphone is first tapped, not at launch — the same rule POST_NOTIFICATIONS
+         follows for the same reason. -->
+    <uses-permission android:name="android.permission.RECORD_AUDIO" />
+
+    <uses-permission android:name="android.permission.FOREGROUND_SERVICE" />
+    <uses-permission android:name="android.permission.FOREGROUND_SERVICE_PHONE_CALL" />
+    <!-- Required BY the phoneCall FGS type on current targetSdk: the system demands
+         MANAGE_OWN_CALLS (or the dialer role) alongside the FGS permission. Normal
+         (install-time) permission; it is the self-managed-calling declaration. -->
+    <uses-permission android:name="android.permission.MANAGE_OWN_CALLS" />
+    <uses-permission android:name="android.permission.USE_FULL_SCREEN_INTENT" />
+    <uses-permission android:name="android.permission.MODIFY_AUDIO_SETTINGS" />
+    <uses-permission android:name="android.permission.CAMERA" />
+    <uses-permission android:name="android.permission.ACCESS_COARSE_LOCATION" />
+    <uses-permission android:name="android.permission.FOREGROUND_SERVICE_CAMERA" />
+
+    <!-- Voice notes work without a microphone-bearing device being *required*: declaring the
+         permission above would otherwise make android.hardware.microphone an implicit required
+         feature and hide the app from tablets that have none. -->
+    <uses-feature
+        android:name="android.hardware.microphone"
+        android:required="false" />
+    <!-- Same reasoning for the camera: video calls degrade to voice on camera-less hardware; the
+         app must stay installable there. -->
+    <uses-feature
+        android:name="android.hardware.camera"
+        android:required="false" />
+
+    <application
+        android:name=".SkeinApplication"
+        android:allowBackup="false"
+        android:icon="@mipmap/ic_launcher"
+        android:roundIcon="@mipmap/ic_launcher_round"
+        android:label="Skein"
+        android:supportsRtl="true"
+        android:theme="@style/Theme.Skein">
+
+        <!-- singleTask + onNewIntent so a notification tap while the app is open routes without
+             recreating the Activity. -->
+        <activity
+            android:name=".MainActivity"
+            android:exported="true"
+            android:launchMode="singleTask"
+            android:theme="@style/Theme.Skein.Splash"
+            android:windowSoftInputMode="adjustResize">
+
+            <intent-filter>
+                <action android:name="android.intent.action.MAIN" />
+                <category android:name="android.intent.category.LAUNCHER" />
+            </intent-filter>
+
+            <!-- skein://c/{conversationId} -->
+            <intent-filter android:autoVerify="false">
+                <action android:name="android.intent.action.VIEW" />
+                <category android:name="android.intent.category.DEFAULT" />
+                <category android:name="android.intent.category.BROWSABLE" />
+                <data
+                    android:host="c"
+                    android:scheme="skein" />
+            </intent-filter>
+
+            <!-- skein://link — REGISTERED IN ORDER TO REFUSE IT. This filter exists so that a
+                 link claiming to link a device reaches code that warns the user, rather than
+                 falling through to a browser that leaves them wondering what happened. Nothing
+                 it carries is read. -->
+            <intent-filter android:autoVerify="false">
+                <action android:name="android.intent.action.VIEW" />
+                <category android:name="android.intent.category.DEFAULT" />
+                <category android:name="android.intent.category.BROWSABLE" />
+                <data
+                    android:host="link"
+                    android:scheme="skein" />
+            </intent-filter>
+
+            <!-- skein://u/{handle} — a profile, on our own scheme. -->
+            <intent-filter android:autoVerify="false">
+                <action android:name="android.intent.action.VIEW" />
+                <category android:name="android.intent.category.DEFAULT" />
+                <category android:name="android.intent.category.BROWSABLE" />
+                <data
+                    android:host="u"
+                    android:scheme="skein" />
+            </intent-filter>
+
+            <!-- THE APP LINKS: the two https paths this build claims.
+                 
+                                  `${webHost}` is substituted at merge time from the `skein.webHost` Gradle
+                                  property — default `skein.example`, and PRODUCTION MUST SET IT to the host in the
+                                  server's APP_URL. See androidApp/build.gradle.kts for why the host is a build
+                                  constant and not `/config`'s `web_url`. -->
+            <intent-filter android:autoVerify="true">
+                <action android:name="android.intent.action.VIEW" />
+                <category android:name="android.intent.category.DEFAULT" />
+                <category android:name="android.intent.category.BROWSABLE" />
+                <data
+                    android:host="${webHost}"
+                    android:pathPrefix="/app/u/"
+                    android:scheme="https" />
+                <data
+                    android:host="${webHost}"
+                    android:pathPrefix="/app/join/"
+                    android:scheme="https" />
+            </intent-filter>
+        </activity>
+
+        <service
+            android:name=".call.CallService"
+            android:exported="false"
+            android:foregroundServiceType="phoneCall|camera" />
+
+        <service
+            android:name=".push.SkeinMessagingService"
+            android:exported="false">
+            <intent-filter>
+                <action android:name="com.google.firebase.MESSAGING_EVENT" />
+            </intent-filter>
+        </service>
+
+        <!-- FCM's own fallback small icon, used only when a `notification`-key payload is shown
+             by the system tray without our code running at all (killed process, no
+             onMessageReceived). -->
+        <meta-data
+            android:name="com.google.firebase.messaging.default_notification_icon"
+            android:resource="@drawable/ic_notification" />
+
+        <!-- Handing a video or a document to the OS player. A `file://` URI across a process
+             boundary has thrown FileUriExposedException since API 24 — this app's minimum — so a
+             provider is the only way an external app reads a file out of our own cacheDir.
+             `media_paths.xml` names exactly two directories: the database in filesDir/databases
+             is deliberately not one of them. -->
+        <provider
+            android:name="androidx.core.content.FileProvider"
+            android:authorities="${applicationId}.media"
+            android:exported="false"
+            android:grantUriPermissions="true">
+            <meta-data
+                android:name="android.support.FILE_PROVIDER_PATHS"
+                android:resource="@xml/media_paths" />
+        </provider>
+
+        <!-- No other extra ContentProviders. WorkManager already initialises through
+             androidx.startup; a second initialisation mechanism costs cold-start time for
+             nothing. -->
+
+    </application>
+</manifest>

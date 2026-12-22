@@ -1,0 +1,14 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <style name="Theme.Skein" parent="android:Theme.Material.Light.NoActionBar" />
+
+    <!-- The splash exists only to avoid a blank window during the theme→content transition; the
+         keep-condition is permanently false. -->
+    <style name="Base.Theme.Skein.Splash" parent="Theme.SplashScreen">
+        <item name="windowSplashScreenBackground">@color/splash_background</item>
+        <item name="windowSplashScreenAnimatedIcon">@drawable/splash_mark</item>
+        <item name="postSplashScreenTheme">@style/Theme.Skein</item>
+    </style>
+
+    <style name="Theme.Skein.Splash" parent="Base.Theme.Skein.Splash" />
+</resources>

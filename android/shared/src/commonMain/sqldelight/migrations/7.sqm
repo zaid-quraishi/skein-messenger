@@ -1,0 +1,12 @@
+ALTER TABLE attachment ADD COLUMN filename TEXT;
+ALTER TABLE user       ADD COLUMN about    TEXT;
+
+CREATE TABLE starred (
+    local_id   TEXT    NOT NULL PRIMARY KEY,
+    starred_at INTEGER NOT NULL
+);
+
+CREATE TABLE block (
+    user_id    TEXT    NOT NULL PRIMARY KEY,
+    created_at INTEGER NOT NULL
+);

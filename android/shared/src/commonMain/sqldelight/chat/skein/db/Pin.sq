@@ -1,0 +1,43 @@
+-- The local mirror of the server's `message_pins` row, keyed on the owning message's `local_id`
+-- like every sibling, for the standing reasons.
+CREATE TABLE pin (
+    message_local_id TEXT    NOT NULL PRIMARY KEY,
+    conversation_id  TEXT    NOT NULL,
+    pinned_by        TEXT    NOT NULL,
+    pinned_at        INTEGER
+);
+
+-- The rev-gated replace pair. `upsertIfCurrent` covers set-and-reattribute in one statement;
+-- `deleteIfCurrent` is the unpin half, gated identically so a stale row cannot resurrect a bar
+-- a newer frame removed.
+upsertIfCurrent:
+INSERT INTO pin(message_local_id, conversation_id, pinned_by, pinned_at)
+SELECT :localId, :cid, :by, :at
+WHERE (SELECT rev FROM message WHERE local_id = :localId) <= :rev
+ON CONFLICT(message_local_id) DO UPDATE SET pinned_by = excluded.pinned_by, pinned_at = excluded.pinned_at;
+
+deleteIfCurrent:
+DELETE FROM pin
+WHERE message_local_id = :localId
+  AND (SELECT rev FROM message WHERE local_id = :localId) <= :rev;
+
+-- The tombstone path — the standing server-or-local-id subquery, for the standing reason.
+deleteForMessage:
+DELETE FROM pin
+WHERE message_local_id IN (SELECT local_id FROM message WHERE server_id = :id OR local_id = :id);
+
+-- The pin bar: the newest pinned, live message of a conversation. One row; the bar is DERIVED
+-- from this and stored nowhere. `seq` is carried for jump-to.
+pinnedBar:
+SELECT p.message_local_id, p.pinned_by, m.seq, m.body, m.type
+FROM pin p
+JOIN message m ON m.local_id = p.message_local_id
+WHERE p.conversation_id = :cid
+  AND m.deleted_at IS NULL
+ORDER BY p.pinned_at DESC, p.message_local_id DESC
+LIMIT 1;
+
+-- Every pinned local id of a conversation — the menu's Pin/Unpin label derivation. A handful
+-- of rows; the Set lives in the ViewModel, derived and stored nowhere.
+pinnedIds:
+SELECT message_local_id FROM pin WHERE conversation_id = :cid;

@@ -1,0 +1,28 @@
+CREATE VIRTUAL TABLE message_fts USING fts5(
+    body,
+    content = 'message',
+    content_rowid = 'rowid'
+);
+
+CREATE TRIGGER message_fts_ai AFTER INSERT ON message
+WHEN new.body IS NOT NULL AND new.deleted_at IS NULL
+BEGIN
+    INSERT INTO message_fts(rowid, body) VALUES (new.rowid, new.body);
+END;
+
+CREATE TRIGGER message_fts_ad AFTER DELETE ON message
+WHEN old.body IS NOT NULL
+BEGIN
+    INSERT INTO message_fts(message_fts, rowid, body) VALUES ('delete', old.rowid, old.body);
+END;
+
+CREATE TRIGGER message_fts_au AFTER UPDATE OF body, deleted_at ON message
+BEGIN
+    INSERT INTO message_fts(message_fts, rowid, body)
+    SELECT 'delete', old.rowid, old.body WHERE old.body IS NOT NULL;
+    INSERT INTO message_fts(rowid, body)
+    SELECT new.rowid, new.body WHERE new.body IS NOT NULL AND new.deleted_at IS NULL;
+END;
+
+INSERT INTO message_fts(rowid, body)
+SELECT rowid, body FROM message WHERE body IS NOT NULL AND deleted_at IS NULL;

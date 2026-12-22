@@ -1,0 +1,103 @@
+CREATE TABLE participant (
+    conversation_id    TEXT    NOT NULL,
+    user_id            TEXT    NOT NULL,
+    role               TEXT    NOT NULL DEFAULT 'member',
+    joined_at          INTEGER NOT NULL,
+    last_read_seq      INTEGER NOT NULL DEFAULT 0,
+    last_read_at       INTEGER,
+    last_delivered_seq INTEGER NOT NULL DEFAULT 0,
+    last_delivered_at  INTEGER,
+    muted_until        INTEGER,
+    pinned             INTEGER NOT NULL DEFAULT 0,
+    PRIMARY KEY (conversation_id, user_id)
+);
+
+CREATE INDEX participant_by_user ON participant(user_id);
+
+upsertParticipant:
+INSERT INTO participant(conversation_id, user_id, role, joined_at, last_read_seq, last_read_at,
+                        last_delivered_seq, last_delivered_at)
+VALUES (:cid, :userId, :role, :joinedAt, :lastReadSeq, :lastReadAt,
+        :lastDeliveredSeq, :lastDeliveredAt)
+ON CONFLICT(conversation_id, user_id) DO UPDATE SET
+    role               = excluded.role,
+    joined_at          = excluded.joined_at,
+    last_read_seq      = MAX(participant.last_read_seq, excluded.last_read_seq),
+    last_read_at       = excluded.last_read_at,
+    last_delivered_seq = MAX(participant.last_delivered_seq, excluded.last_delivered_seq),
+    last_delivered_at  = excluded.last_delivered_at;
+
+-- Monotonic: a read.update frame that arrives out of order never regresses the tick.
+setRead:
+UPDATE participant
+SET last_read_seq      = MAX(last_read_seq, :seq),
+    last_read_at       = :at,
+    last_delivered_seq = MAX(last_delivered_seq, :seq),
+    last_delivered_at  = COALESCE(last_delivered_at, :at)
+WHERE conversation_id = :cid AND user_id = :userId AND last_read_seq < :seq;
+
+setDelivered:
+UPDATE participant
+SET last_delivered_seq = MAX(last_delivered_seq, :seq),
+    last_delivered_at  = :at
+WHERE conversation_id = :cid AND user_id = :userId AND last_delivered_seq < :seq;
+
+-- Optimistic local write; the conversation delta reconciles.
+setPinned:
+UPDATE participant SET pinned = :pinned WHERE conversation_id = :cid AND user_id = :userId;
+
+setMuted:
+UPDATE participant SET muted_until = :mutedUntil WHERE conversation_id = :cid AND user_id = :userId;
+
+-- When each of my mutes ends: the chat list re-judges "muted" as the soonest one passes, so an
+-- expired mute reads unmuted with no change to any row.
+muteEnds:
+SELECT muted_until FROM participant WHERE user_id = :me AND muted_until IS NOT NULL;
+
+-- Tick state for a 1:1: the peer's two watermarks, one row.
+peerWatermarks:
+SELECT user_id, last_delivered_seq, last_read_seq, last_read_at
+FROM participant
+WHERE conversation_id = :cid AND user_id != :me
+LIMIT 1;
+
+-- The roster snapshot. `GET …/participants` carries user_id, role and joined_at and
+-- deliberately omits the watermarks. It also carries neither `pinned` nor `muted_until`, which
+-- are local-optimistic and delta-reconciled.
+deleteByConversationExcept:
+DELETE FROM participant WHERE conversation_id = :cid AND user_id NOT IN :userIds;
+
+upsertRosterMember:
+INSERT INTO participant(conversation_id, user_id, role, joined_at)
+VALUES (:cid, :userId, :role, :joinedAt)
+ON CONFLICT(conversation_id, user_id) DO UPDATE SET
+    role      = excluded.role,
+    joined_at = excluded.joined_at;
+
+-- Membership system messages. These NARROW the gap between roster snapshots; they are never the
+-- source of truth, so they are deliberately tolerant of being wrong: a missed kind is corrected
+-- by the next snapshot and never affects message correctness.
+setParticipantRole:
+UPDATE participant SET role = :role WHERE conversation_id = :cid AND user_id = :userId;
+
+deleteMember:
+DELETE FROM participant WHERE conversation_id = :cid AND user_id = :userId;
+
+byConversation:
+SELECT * FROM participant WHERE conversation_id = :cid;
+
+-- The member-list screen. Names are joined at read time rather than stored alongside the
+-- membership, so a display-name change is reflected the moment the profile syncs and no
+-- membership row ever has to be rewritten to keep a name current.
+rosterWithNames:
+SELECT p.user_id, p.role, p.joined_at, u.username, u.display_name, u.avatar_url, COALESCE(u.deleted, 0) AS deleted
+FROM participant p
+LEFT JOIN user u ON u.id = p.user_id
+WHERE p.conversation_id = :cid
+ORDER BY (p.role = 'admin') DESC, COALESCE(u.display_name, u.username, p.user_id) ASC, p.user_id ASC;
+
+mine:
+SELECT * FROM participant WHERE conversation_id = :cid AND user_id = :me;
+
+deleteByConversation:
+DELETE FROM participant WHERE conversation_id = :cid;

@@ -1,0 +1,41 @@
+-- The local mirror of the server's `message_stars` row. Schema v8.
+CREATE TABLE starred (
+    local_id   TEXT    NOT NULL PRIMARY KEY,   -- = message.local_id, as attachment and link_preview are
+    starred_at INTEGER NOT NULL
+);
+
+-- Set, not toggle. Written optimistically in the SAME transaction as the `msg.star` outbox
+-- enqueue, so the bubble's marker appears in the frame the user tapped it — the shape
+-- `sendMedia` established for the pending row and its two outbox rows.
+--
+-- `ON CONFLICT … DO UPDATE` rather than `OR IGNORE` so a reconcile from the server's list can
+-- correct the instant without a delete-then-insert: the local optimistic write uses the device
+-- clock and the server's answer is authoritative.
+star:
+INSERT INTO starred(local_id, starred_at) VALUES (:localId, :starredAt)
+ON CONFLICT(local_id) DO UPDATE SET starred_at = excluded.starred_at;
+
+-- Clear, not toggle, and idempotent: unstarring something that is not starred matches zero
+-- rows and costs a primary-key probe. The server's `DELETE` has exactly this property, which
+-- is what lets an uncertain client retry without inverting the user's intent.
+unstar:
+DELETE FROM starred WHERE local_id = :localId;
+
+isStarred:
+SELECT EXISTS(SELECT 1 FROM starred WHERE local_id = :localId) AS starred;
+
+-- The Starred screen. `{cid, message}` rows in `Search.sq`'s `localSearch` projection,
+-- deliberately, because they render through the same result card and tapping one calls the same
+-- `ConversationRoute(cid, jumpToSeq, jumpToServerId)` expression — one card, one jump, no
+-- second renderer and no change to the route or the ceiling logic.
+starredPage:
+SELECT m.local_id, m.server_id, m.conversation_id, m.sender_id, m.seq, m.body,
+       m.created_at, m.type, s.starred_at
+FROM starred s
+JOIN message m ON m.local_id = s.local_id
+WHERE m.deleted_at IS NULL
+  AND (:beforeAt IS NULL
+       OR s.starred_at < :beforeAt
+       OR (s.starred_at = :beforeAt AND (:beforeId IS NULL OR s.local_id < :beforeId)))
+ORDER BY s.starred_at DESC, s.local_id DESC
+LIMIT :limit;

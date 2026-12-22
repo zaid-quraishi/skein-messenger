@@ -1,0 +1,12 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="notification_channel_messages">संदेश</string>
+    <string name="chat_lock_prompt_title">चैट अनलॉक करें</string>
+    <string name="chat_lock_prompt_subtitle">जारी रखने के लिए अपने स्क्रीन लॉक का उपयोग करें</string>
+    <string name="notification_locked_chat">नया संदेश</string>
+
+    <string name="app_lock_bio_title">ऐप खोलें</string>
+    <string name="app_lock_bio_use_pin">पिन का उपयोग करें</string>
+    <string name="app_lock_bio_enable_title">फ़िंगरप्रिंट से अनलॉक चालू करें</string>
+    <string name="app_lock_bio_cancel">रद्द करें</string>
+</resources>

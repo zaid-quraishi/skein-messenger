@@ -1,0 +1,71 @@
+-- The local mirror of the server's `reactions` row, plus the two rev-gated statements the
+-- inbound merge writes through.
+CREATE TABLE reaction (
+    message_local_id TEXT NOT NULL,
+    user_id          TEXT NOT NULL,
+    emoji            TEXT NOT NULL,
+    PRIMARY KEY (message_local_id, user_id)
+);
+
+-- Set or replace one user's reaction. Re-reacting with a different emoji REPLACES rather than
+-- accumulating — the one-per-user rule, enforced by the primary key rather than by a
+-- delete-then-insert the caller has to remember to pair.
+upsertOne:
+INSERT INTO reaction(message_local_id, user_id, emoji)
+VALUES (:localId, :userId, :emoji)
+ON CONFLICT(message_local_id, user_id) DO UPDATE SET emoji = excluded.emoji;
+
+-- Clear one named user's reaction.
+deleteOne:
+DELETE FROM reaction WHERE message_local_id = :localId AND user_id = :userId;
+
+-- Clear this device's user's reaction. Textually the same statement as `deleteOne`, kept
+-- separate because the two call sites mean different things and the parameter name is the
+-- documentation: `deleteOne` is a reconciliation against a list, `dropMine` is the failure path
+-- — `Sender`'s `MarkFailed` handler, where every terminal outcome (`message_gone`,
+-- `not_reactable`, an invalid emoji, a 404) means the server holds no reaction from me on that
+-- message, so "delete my row" is correct with no case analysis. The chip vanishing IS the
+-- failure signal; there is no failed-reaction UI.
+dropMine:
+DELETE FROM reaction WHERE message_local_id = :localId AND user_id = :me;
+
+-- Every reaction on a message named by either identifier, for `EventApplier.onMsgDelete`: a
+-- `msg.delete` frame carries a message id, not a message row, so the replace-with-the-wire-list
+-- rule that clears a tombstone's reactions on every other path has nothing to fire on.
+-- Unconditional and un-gated, matching `applyDelete`'s own unconditional application: a
+-- tombstone is monotone and terminal, and the reactions of a tombstoned message are empty in
+-- every ordering.
+deleteForMessage:
+DELETE FROM reaction
+WHERE message_local_id IN (SELECT local_id FROM message WHERE server_id = :id OR local_id = :id);
+
+forMessage:
+SELECT * FROM reaction WHERE message_local_id = :localId;
+
+-- The chips for one visible page, grouped and counted IN SQL.
+--
+-- Deliberately NOT joined into `messagePage`.
+reactionPage:
+SELECT m.local_id, r.emoji, COUNT(*) AS c, MAX(r.user_id = :me) AS mine
+FROM (SELECT local_id FROM message
+       WHERE conversation_id = :cid
+         AND COALESCE(seq, 9223372036854775807) <= :ceiling
+       ORDER BY COALESCE(seq, 9223372036854775807) DESC, local_created_at DESC
+       LIMIT :limit) m
+JOIN reaction r ON r.message_local_id = m.local_id
+GROUP BY m.local_id, r.emoji
+ORDER BY c DESC, r.emoji;
+
+-- The rev-gated half of the wholesale replace, used together and only together:
+-- `deleteAllIfCurrent` then one `insertIfCurrent` per wire entry, inside the same transaction
+-- as the message upsert and after it.
+deleteAllIfCurrent:
+DELETE FROM reaction
+WHERE message_local_id = :localId
+  AND (SELECT rev FROM message WHERE local_id = :localId) <= :rev;
+
+insertIfCurrent:
+INSERT INTO reaction(message_local_id, user_id, emoji)
+SELECT :localId, :userId, :emoji
+WHERE (SELECT rev FROM message WHERE local_id = :localId) <= :rev
+ON CONFLICT(message_local_id, user_id) DO UPDATE SET emoji = excluded.emoji;

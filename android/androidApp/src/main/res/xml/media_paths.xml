@@ -1,0 +1,14 @@
+<?xml version="1.0" encoding="utf-8"?>
+<paths>
+    <!-- Incoming originals and thumbnails: `cacheDir/media/{serverId}`. -->
+    <cache-path
+        name="media"
+        path="media/" />
+    <!-- The sender's own staged file, viewable before the upload is acknowledged. -->
+    <files-path
+        name="outbox"
+        path="outbox/" />
+    <cache-path
+        name="export"
+        path="export/" />
+</paths>

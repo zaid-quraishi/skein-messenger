@@ -1,0 +1,36 @@
+<?xml version="1.0" encoding="utf-8"?>
+<manifest xmlns:android="http://schemas.android.com/apk/res/android"
+    xmlns:tools="http://schemas.android.com/tools">
+
+    <application
+        android:networkSecurityConfig="@xml/network_security_config"
+        tools:replace="android:networkSecurityConfig">
+
+        <provider
+            android:name=".debug.DebugArmingInitializer"
+            android:authorities="${applicationId}.debug.arming"
+            android:exported="false" />
+
+        <!-- exported="true" so `adb shell am broadcast`, running as the shell user (a different
+             UID from the app), can reach it. -->
+        <receiver
+            android:name=".debug.DebugHookReceiver"
+            android:exported="true">
+            <intent-filter>
+                <action android:name="chat.skein.debug.SEND" />
+                <action android:name="chat.skein.debug.SEND_MEDIA" />
+                <action android:name="chat.skein.debug.FETCH_MEDIA" />
+                <action android:name="chat.skein.debug.DROP_IN" />
+                <action android:name="chat.skein.debug.FAIL_OUT" />
+                <action android:name="chat.skein.debug.HALT_AT" />
+                <action android:name="chat.skein.debug.CLOCK_OFFSET" />
+                <action android:name="chat.skein.debug.REACT" />
+                <action android:name="chat.skein.debug.SET_FOLDER" />
+                <action android:name="chat.skein.debug.SET_ARCHIVED" />
+                <action android:name="chat.skein.debug.CANCEL_SCHEDULED" />
+            </intent-filter>
+        </receiver>
+
+    </application>
+
+</manifest>

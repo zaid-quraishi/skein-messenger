@@ -1,0 +1,17 @@
+.gradle/
+build/
+*/build/
+local.properties
+.idea/
+*.iml
+.kotlin/
+captures/
+.cxx/
+*.hprof
+
+# The upload key. The key itself lives OUTSIDE this repo; this file only points at it and
+# carries its password. Never commit either. A machine without the file still builds — release
+# signing simply falls back to unsigned.
+keystore.properties
+*.jks
+*.keystore

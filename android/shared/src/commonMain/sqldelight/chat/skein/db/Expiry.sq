@@ -1,0 +1,36 @@
+-- The expiry sidecar, local mirror of `message_expiries`, keyed like every sibling on the
+-- owning message's `local_id`.
+CREATE TABLE expiry (
+    message_local_id TEXT    NOT NULL PRIMARY KEY,
+    expires_at       INTEGER NOT NULL
+);
+
+-- This device's own stamp, written at compose time in the same transaction as the queue row —
+-- UNGATED on purpose, `insertOptionLocal`'s family: the pending message's rev is NULL and a rev
+-- gate compared with NULL never passes. The condition lives in SQL rather than in Kotlin so
+-- every compose path stamps identically with one statement: no row when the conversation's
+-- timer is off. The approximation (local clock) is reconciled by the wire's rev-gated replace
+-- the moment the ack's sibling arrives.
+stampLocal:
+INSERT INTO expiry(message_local_id, expires_at)
+SELECT :localId, :now + disappear_seconds * 1000
+  FROM conversation
+ WHERE id = :cid AND disappear_seconds IS NOT NULL;
+
+-- The rev-gated replace pair — `Card.sq`'s statements, one sidecar over. The wire paths'
+-- safety property holds: no rev, no write.
+upsertIfCurrent:
+INSERT INTO expiry(message_local_id, expires_at)
+SELECT :localId, :expiresAt
+WHERE (SELECT rev FROM message WHERE local_id = :localId) <= :rev
+ON CONFLICT(message_local_id) DO UPDATE SET expires_at = excluded.expires_at;
+
+deleteIfCurrent:
+DELETE FROM expiry
+WHERE message_local_id = :localId
+  AND (SELECT rev FROM message WHERE local_id = :localId) <= :rev;
+
+-- The tombstone path — the standing server-or-local-id subquery.
+deleteForMessage:
+DELETE FROM expiry
+WHERE message_local_id IN (SELECT local_id FROM message WHERE server_id = :id OR local_id = :id);

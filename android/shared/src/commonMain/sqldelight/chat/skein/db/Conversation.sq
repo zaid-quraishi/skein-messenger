@@ -1,0 +1,366 @@
+-- The local sync cursor is `last_synced_rev`, NOT `last_synced_seq`. A seq-keyed cursor can
+-- never carry an edit or a delete: a client would converge on inserts and diverge permanently
+-- on mutations. `seq` remains the sole ordering authority for display and is never used as a
+-- cursor.
+CREATE TABLE conversation (
+    id                      TEXT    NOT NULL PRIMARY KEY,
+    type                    TEXT    NOT NULL,                    -- 'dm' | 'group'
+    title                   TEXT,
+    avatar_url              TEXT,
+
+    -- mirrored from the server
+    last_seq                INTEGER NOT NULL DEFAULT 0,          -- display frontier
+    last_rev                INTEGER NOT NULL DEFAULT 0,          -- sync frontier
+    last_message_at         INTEGER,                             -- epoch ms, SERVER clock
+    last_message_preview    TEXT,
+    last_message_sender_id  TEXT,
+
+    -- local only
+    last_synced_rev         INTEGER NOT NULL DEFAULT 0,          -- the delta cursor
+    -- myRead: the highest read position this device knows, from any source — this device
+    -- reading, a `read.update` about me, my own row in a delta, my own message from any
+    -- device, my own send's ack. Every writer is `MAX`-guarded, so it only moves forward.
+    -- Unread is `MAX(0, last_seq - local_read_seq)`, computed by the query that shows it and
+    -- stored nowhere.
+    local_read_seq          INTEGER NOT NULL DEFAULT 0,
+    unread_count            INTEGER NOT NULL DEFAULT 0,
+    sort_at                 INTEGER NOT NULL DEFAULT 0,          -- max(server last_message_at, newest local pending)
+    draft                   TEXT,
+
+    -- Group receipt state, added in v2 and therefore LAST: SQLite's ALTER TABLE … ADD COLUMN
+    -- appends, so this block must mirror migrations/1.sqm's physical order or verifyMigrations
+    -- rejects the pair.
+    member_count            INTEGER NOT NULL DEFAULT 0,
+    min_read_seq            INTEGER NOT NULL DEFAULT 0,
+    min_delivered_seq       INTEGER NOT NULL DEFAULT 0,
+
+    -- Organisation, added in v6 and therefore AFTER the v2 group block, for exactly the reason
+    -- that block is last: SQLite's ALTER TABLE … ADD COLUMN appends physically and
+    -- verifyMigrations compares column order, so this block must mirror migrations/5.sqm's
+    -- physical order or verifyMigrations rejects the pair. Getting it wrong is a build failure
+    -- rather than a runtime one, which is the whole point.
+    folder_id               TEXT,
+    archived_at             INTEGER,
+
+    -- Wallpaper, added in v9 and therefore AFTER the v6 organisation block, for the reason that
+    -- block states for itself: SQLite's ALTER TABLE … ADD COLUMN appends physically and
+    -- verifyMigrations compares column order, so this column mirrors migrations/8.sqm's
+    -- position or verifyMigrations rejects the pair. A build failure, which is the whole point.
+    wallpaper               TEXT,
+
+    -- The disappearing timer, added in v14 and therefore AFTER the v9 wallpaper column, for the
+    -- reason every appended block states: ALTER TABLE … ADD COLUMN appends physically and
+    -- verifyMigrations compares column order against migrations/13.sqm.
+    disappear_seconds       INTEGER,
+
+    -- The two group permission flags, added in v16 and therefore AFTER the v14 timer column,
+    -- for the reason every appended block states: ALTER TABLE … ADD COLUMN appends physically
+    -- and verifyMigrations compares column order against migrations/15.sqm.
+    members_can_send        INTEGER NOT NULL DEFAULT 1,
+    members_can_edit_info   INTEGER NOT NULL DEFAULT 0,
+
+    -- The message-request pair, added in v17 and therefore AFTER the v16 permission block, for
+    -- the reason every appended block states: ALTER TABLE … ADD COLUMN appends physically and
+    -- verifyMigrations compares column order against migrations/16.sqm.
+    request                 INTEGER NOT NULL DEFAULT 0,
+    pending                 INTEGER NOT NULL DEFAULT 0,
+
+    draft_updated_at        INTEGER,
+    draft_synced            INTEGER NOT NULL DEFAULT 0,
+
+    -- Mark as unread, added in v21 and therefore LAST, for the reason every appended block
+    -- states: ALTER TABLE … ADD COLUMN appends physically and verifyMigrations compares column
+    -- order against migrations/20.sqm.
+    marked_unread           INTEGER NOT NULL DEFAULT 0
+);
+
+CREATE INDEX conversation_chat_list ON conversation(sort_at DESC);
+CREATE INDEX conversation_stale     ON conversation(last_synced_rev, last_rev);
+
+-- Pinned first, then last_message_at descending, then a deterministic id tie-break. `ORDER BY
+-- sort_at DESC` alone drops the pinned group and leaves a non-total order, in which a paged
+-- traversal can skip or repeat a conversation.
+chatList:
+SELECT c.id, c.type, c.title, c.avatar_url,
+       c.last_message_preview, c.last_message_at, c.last_message_sender_id,
+       -- The newest message's own structured body when it is a system line, which the row words
+       -- with the transcript's names. The delta's preview for a system line is a generic marker
+       -- with no names, and it lands after the live frame, so a row worded from the preview
+       -- column read "Group name changed" instead of who did it. Only while the newest message
+       -- is authorless: an own message sent after it (`bumpLocalPending` writes its sender) is
+       -- the newest again. One point lookup on `message_conv_seq` per row.
+       CASE WHEN c.last_message_sender_id IS NULL THEN (
+           SELECT m.body FROM message m WHERE m.conversation_id = c.id AND m.seq = c.last_seq AND m.type = 'system'
+       ) END AS last_system_body,
+       CASE WHEN c.last_seq > c.local_read_seq THEN c.last_seq - c.local_read_seq ELSE 0 END AS unread,
+       c.marked_unread,
+       c.draft, c.last_seq, c.local_read_seq,
+       -- The chat's folder, which Move to folder's dialog checks when every selected chat
+       -- shares it.
+       c.folder_id,
+       COALESCE(p.pinned, 0) AS pinned,
+       p.muted_until AS muted_until,
+       -- Saved Messages is a dm with exactly one member, its owner: the server's own test
+       -- (`ConversationSerialiser`, `member_count <= 1`), and a stub's 0 keeps it out.
+       -- `isSavedMessages` reads it; `display_title` below is null there, with no peer to
+       -- name.
+       c.member_count,
+       -- The BRANCH ORDER is load-bearing, not style. SQLDelight infers a CASE's Kotlin
+       -- nullability from its first branch, and `user.display_name` is `NOT NULL` — so with the
+       -- DM arm written first this column generates as a non-null `String` and the mapper
+       -- throws an NPE the first time a conversation has no name yet, which is every `msg.new`
+       -- stub for the one round trip before its metadata delta lands. Putting the nullable
+       -- `c.title` first states the truth: either source can be absent.
+       CASE
+           WHEN c.type <> 'dm' THEN c.title
+           ELSE (
+               SELECT u.display_name FROM participant pp JOIN user u ON u.id = pp.user_id
+               WHERE pp.conversation_id = c.id AND pp.user_id <> :me LIMIT 1
+           )
+       END AS display_title,
+       CASE
+           WHEN c.type <> 'dm' THEN c.avatar_url
+           ELSE (
+               SELECT u.avatar_url FROM participant pp JOIN user u ON u.id = pp.user_id
+               WHERE pp.conversation_id = c.id AND pp.user_id <> :me LIMIT 1
+           )
+       END AS display_avatar_url,
+       -- The tombstone flag for the DM arm: the literal `0` goes first for `display_title`'s
+       -- own reason — a group is never itself "deleted", so its branch is the non-null one a
+       -- CASE's Kotlin type is inferred from. `COALESCE(..., 0)` covers a DM peer this device
+       -- holds no `user` row for yet, which must read as "not deleted" rather than as null.
+       -- `ChatRow`, the search title list and `ForwardRow` all read it.
+       CASE
+           WHEN c.type <> 'dm' THEN 0
+           ELSE COALESCE((
+               SELECT u.deleted FROM participant pp JOIN user u ON u.id = pp.user_id
+               WHERE pp.conversation_id = c.id AND pp.user_id <> :me LIMIT 1
+           ), 0)
+       END AS display_deleted
+FROM conversation c
+LEFT JOIN participant p ON p.conversation_id = c.id AND p.user_id = :me
+-- `c.request = 1` short-circuits both predicates, and that is a correctness fix rather than a
+-- convenience. The Requests screen draws ordinary `ChatRow`s, whose long-press menu offers
+-- Archive, and an open request's top-bar menu offers Lock — so an archived or filed request is
+-- a state the product can be put into, and with the two predicates applied the row left the
+-- Requests list while remaining a request: in no tab, not in Archived (which asks for `request
+-- = 0`), not in Locked chats (same), and not in Requests. Reachable from nowhere, permanently,
+-- while the destination row went on advertising it.
+WHERE (
+        c.request = 1
+        OR CASE WHEN :archived = 1 THEN c.archived_at IS NOT NULL ELSE c.archived_at IS NULL END
+      )
+  AND (c.request = 1 OR :folderId IS NULL OR c.folder_id = :folderId)
+  AND (:unreadOnly = 0 OR c.last_seq > c.local_read_seq OR c.marked_unread = 1)
+  AND c.request = :requests
+ORDER BY COALESCE(p.pinned, 0) DESC, c.sort_at DESC, c.id ASC
+LIMIT :limit;
+
+-- There is deliberately no `archivedCount` statement. The Archived row's number is the archived
+-- LIST counted (`ConversationRepository.archivedSummaryFlow`), so it gets the lock filter, the
+-- decoy gate and the `request = 0` equality for free and cannot count a chat its list does not
+-- show — the Archived row once counted a request.
+
+staleCursors:
+SELECT id, last_synced_rev
+FROM conversation
+WHERE last_synced_rev < last_rev
+ORDER BY sort_at DESC
+LIMIT :limit;
+
+-- Guarded so a replayed batch cannot move the cursor backwards.
+setSyncedRev:
+UPDATE conversation
+SET last_synced_rev = :rev
+WHERE id = :id AND last_synced_rev < :rev;
+
+clampSyncedRev:
+UPDATE conversation
+SET last_synced_rev = :rev
+WHERE id = :id AND last_synced_rev > :rev;
+
+bumpLocalPending:
+UPDATE conversation
+SET sort_at                = MAX(sort_at, :at),
+    last_message_preview   = :preview,
+    last_message_sender_id = :senderId
+WHERE id = :id;
+
+-- The send acknowledgement. Counters only: the preview was already written by bumpLocalPending
+-- and the metadata delta reconciles anything else. `local_read_seq` advances HERE and only
+-- here among the counter statements, because this statement's one caller is the sender's OWN
+-- acknowledged message -- you have read what you just wrote.
+applyAck:
+UPDATE conversation
+SET last_seq         = MAX(last_seq, :seq),
+    last_rev         = MAX(last_rev, :rev),
+    last_message_at  = MAX(COALESCE(last_message_at, 0), :createdAt),
+    sort_at          = MAX(sort_at, :createdAt),
+    local_read_seq   = MAX(local_read_seq, :seq)
+WHERE id = :id;
+
+-- The sync batch's frontier counters: applyAck MINUS the read advance. SyncEngine used applyAck
+-- for this, and the difference is not cosmetic -- a sync batch carries other PEOPLE'S messages,
+-- so riding applyAck marked everything read on every sync. Three invisible failures at once: no
+-- notification ever posted after a push wake, unread badges permanently zero (recomputeUnread
+-- counts past local_read_seq), and FALSE read RECEIPTS -- local_read_seq feeds api.advanceRead,
+-- so the peer was told "read" for messages no human had seen.
+applyBatchCounters:
+UPDATE conversation
+SET last_seq         = MAX(last_seq, :seq),
+    last_rev         = MAX(last_rev, :rev),
+    last_message_at  = MAX(COALESCE(last_message_at, 0), :createdAt),
+    sort_at          = MAX(sort_at, :createdAt)
+WHERE id = :id;
+
+-- Inbound message (socket or sync batch). SQLite evaluates every SET expression against the
+-- pre-update row, so the CASE guards read the old last_seq.
+applyNew:
+UPDATE conversation
+SET last_message_preview   = CASE WHEN :seq >= last_seq THEN :preview  ELSE last_message_preview   END,
+    last_message_sender_id = CASE WHEN :seq >= last_seq THEN :senderId ELSE last_message_sender_id END,
+    last_message_at        = CASE WHEN :seq >= last_seq THEN COALESCE(:at, last_message_at) ELSE last_message_at END,
+    last_seq               = MAX(last_seq, :seq),
+    last_rev               = MAX(last_rev, :rev),
+    sort_at                = MAX(sort_at, COALESCE(:at, 0))
+WHERE id = :id;
+
+-- The three group columns are bound NULLABLE and land through COALESCE, so null means the
+-- server did not say and a number means it did. That distinction is the whole point: 0 is a
+-- legitimate value for both min_* (a member who has just joined sits at watermark 0), so a
+-- plain `NOT NULL DEFAULT 0` wire field could not tell "the aggregate is zero" apart from "this
+-- payload predates the aggregate" and an older server would silently zero a correct local
+-- value.
+upsertConversation:
+INSERT INTO conversation(id, type, title, avatar_url, last_seq, last_rev,
+                         last_message_at, last_message_preview, last_message_sender_id, sort_at,
+                         member_count, min_read_seq, min_delivered_seq,
+                         folder_id, archived_at, disappear_seconds,
+                         members_can_send, members_can_edit_info,
+                         request, pending)
+VALUES (:id, :type, :title, :avatarUrl, :lastSeq, :lastRev,
+        :lastMessageAt, :preview, :senderId, COALESCE(:lastMessageAt, 0),
+        COALESCE(:memberCount, 0), COALESCE(:minReadSeq, 0), COALESCE(:minDeliveredSeq, 0),
+        :folderId, :archivedAt, :disappearSeconds,
+        COALESCE(:membersCanSend, 1), COALESCE(:membersCanEditInfo, 0),
+        :request, :pending)
+ON CONFLICT(id) DO UPDATE SET
+    type                   = excluded.type,
+    title                  = excluded.title,
+    avatar_url             = excluded.avatar_url,
+    last_seq               = MAX(conversation.last_seq, excluded.last_seq),
+    last_rev               = MAX(conversation.last_rev, excluded.last_rev),
+    last_message_at        = excluded.last_message_at,
+    last_message_preview   = excluded.last_message_preview,
+    last_message_sender_id = excluded.last_message_sender_id,
+    sort_at                = MAX(conversation.sort_at, COALESCE(excluded.last_message_at, 0)),
+    member_count           = COALESCE(:memberCount, conversation.member_count),
+    min_read_seq           = COALESCE(:minReadSeq, conversation.min_read_seq),
+    min_delivered_seq      = COALESCE(:minDeliveredSeq, conversation.min_delivered_seq),
+    folder_id              = excluded.folder_id,
+    archived_at            = excluded.archived_at,
+    disappear_seconds      = excluded.disappear_seconds,
+    -- The two permission flags take `member_count`'s COALESCE contract, not the verbatim one:
+    -- additive-defaulted on the wire, so an older server's payload decodes to null and must
+    -- KEEP what was stored rather than reset the flags.
+    members_can_send       = COALESCE(:membersCanSend, conversation.members_can_send),
+    members_can_edit_info  = COALESCE(:membersCanEditInfo, conversation.members_can_edit_info),
+    request                = excluded.request,
+    pending                = excluded.pending;
+
+-- The `ticks.update` frame. MAX-guarded for the same reason `setRead` and `setDelivered` are: a
+-- socket frame can arrive out of order and a displayed receipt must never regress because of
+-- transport. Safe precisely because the server only emits this frame on a strict increase -- it
+-- is an advance hint, so MAX loses nothing it was carrying.
+setDisappearSeconds:
+UPDATE conversation SET disappear_seconds = :seconds WHERE id = :cid;
+
+applyTicks:
+UPDATE conversation
+SET min_read_seq      = MAX(min_read_seq, :readSeq),
+    min_delivered_seq = MAX(min_delivered_seq, :deliveredSeq)
+WHERE id = :id;
+
+-- The roster size the group header renders, maintained by applyRoster alongside the
+-- participant rows so the two cannot disagree between metadata deltas.
+setMemberCount:
+UPDATE conversation SET member_count = :memberCount WHERE id = :id;
+
+-- Foreign keys are off, so a msg.new or a sync batch may name a conversation this device has
+-- never heard of. Every message write path upserts this stub first; the metadata delta fills in
+-- the rest.
+insertStubIfAbsent:
+INSERT OR IGNORE INTO conversation(id, type) VALUES (:id, :type);
+
+-- There is no stored unread count and no `badge` statement. Unread is `MAX(0, last_seq -
+-- local_read_seq)`, computed by `chatList`, the one query that shows it: pure arithmetic over
+-- `seq`, never a COUNT(*), so deleted messages still count. The total had no renderer; the
+-- Unread tab's count is `chatList(unreadOnly = 1)`'s size, and the launcher follows the
+-- notifications.
+
+-- There IS deliberately NO `requestCount` STATEMENT here, and this note is the fence.
+--
+-- There was one — `SELECT COUNT(*) … WHERE request = 1` — and it was a second predicate for the
+-- same question the requests LIST answers, which is how a count and a list come to disagree.
+
+-- The composer's own debounced save, and it writes ALL three columns as one fact: this is the
+-- text, this is when it was typed, and no, the server does not have it. Minting the stamp here
+-- rather than at push time is the cross-client contract — see the columns' declaration, and
+-- `web/src/ui/drafts.ts`, which mints it in the same place for the same reason.
+setDraft:
+UPDATE conversation SET draft = :draft, draft_updated_at = :updatedAt, draft_synced = 0
+WHERE id = :id AND draft IS NOT :draft;
+
+-- A send of the draft's own words takes the draft with it, in the send's transaction: a stored
+-- copy of a sent line was seeded back into the field.
+consumeDraft:
+UPDATE conversation SET draft = NULL, draft_updated_at = :updatedAt, draft_synced = 0
+WHERE id = :id AND draft = :body;
+
+applyDraft:
+UPDATE conversation SET draft = :draft, draft_updated_at = :updatedAt, draft_synced = :synced WHERE id = :id;
+
+-- The acknowledgement: `PUT /conversations/{id}/draft` answered 204.
+setDraftSynced:
+UPDATE conversation SET draft_synced = :synced WHERE id = :id AND draft_updated_at = :pushedAt;
+
+-- The per-conversation wallpaper override, beside `setDraft` because it is `setDraft`'s twin:
+-- one nullable device-local column, written by this handset's own user and by nothing else,
+-- cleared by writing NULL.
+setWallpaper:
+UPDATE conversation SET wallpaper = :wallpaper WHERE id = :id;
+
+-- The two optimistic local writes behind `conv.set_folder` and `conv.set_archived`. Each runs
+-- in the same transaction as its `enqueueOrReplace`, so the value the user sees and the queue
+-- row that will make it true commit together or not at all -- `MessageRepository.react`'s rule,
+-- for its reason.
+setFolderLocal:
+UPDATE conversation SET folder_id = :folderId WHERE id = :id;
+
+-- `now` to archive and NULL to un-archive, mirroring the server's `SetArchived`. The caller
+-- passes one or the other; `ConversationRepository.setArchived` is the only one.
+setArchivedLocal:
+UPDATE conversation SET archived_at = :archivedAt WHERE id = :id;
+
+setLocalReadSeq:
+UPDATE conversation SET local_read_seq = MAX(local_read_seq, :seq) WHERE id = :id;
+
+-- The mark-as-unread flag, verbatim: from the delta (authoritative for my own row), this
+-- device's own mark and "Mark as read", this device's own read, and my own message.
+setMarkedUnread:
+UPDATE conversation SET marked_unread = :marked WHERE id = :id;
+
+-- My own message clears the flag only when it moves myRead forward: run it before
+-- `setLocalReadSeq`. An edit re-serves an old own message in a sync batch, and that must not
+-- clear a mark the user set after it.
+clearMarkIfOwnMessageAdvances:
+UPDATE conversation SET marked_unread = 0 WHERE id = :id AND marked_unread = 1 AND local_read_seq < :seq;
+
+byId:
+SELECT * FROM conversation WHERE id = :id;
+
+allIds:
+SELECT id FROM conversation;
+
+deleteById:
+DELETE FROM conversation WHERE id = :id;

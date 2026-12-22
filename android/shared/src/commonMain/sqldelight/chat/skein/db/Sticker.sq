@@ -1,0 +1,95 @@
+-- The sticker catalog's local mirror and the message's reference sidecar.
+CREATE TABLE sticker_pack (
+    id       TEXT    NOT NULL PRIMARY KEY,
+    key      TEXT    NOT NULL,
+    title    TEXT    NOT NULL,
+    position INTEGER NOT NULL,
+    -- v20. Nullable: the three GD packs (`moods`/`blobs`/`bursts`) need no credit, exactly as
+    -- the server's own columns (`2026_09_21_150000_add_catalog_fields_to_stickers.php`) are
+    -- nullable for the same packs.
+    attribution  TEXT,
+    license_url  TEXT,
+    license_text TEXT
+);
+
+CREATE TABLE sticker (
+    id       TEXT    NOT NULL PRIMARY KEY,
+    pack_id  TEXT    NOT NULL,
+    position INTEGER NOT NULL,
+    width    INTEGER NOT NULL,
+    height   INTEGER NOT NULL,
+    -- v20. `emoji` nullable (the GD packs have none), `animated` plain INTEGER 0/1 —
+    -- `Attachment.sq`'s own new columns' shape, not a SQLDelight `AS BOOLEAN` adapter.
+    emoji    TEXT,
+    animated INTEGER NOT NULL DEFAULT 0
+);
+
+CREATE TABLE sticker_ref (
+    message_local_id TEXT    NOT NULL PRIMARY KEY,
+    sticker_id       TEXT    NOT NULL,
+    width            INTEGER NOT NULL,
+    height           INTEGER NOT NULL,
+    -- v20 — the same two columns as `sticker`, carried onto the message sidecar so a reader of
+    -- a RETIRED sticker still gets "GIF"/"Sticker" and playback with no picker lookup.
+    emoji            TEXT,
+    animated         INTEGER NOT NULL DEFAULT 0
+);
+
+-- The whole-table replace pair. Callers run both inside ONE transaction with the inserts
+-- between them, so a reader never sees a half-replaced catalog.
+clearPacks:
+DELETE FROM sticker_pack;
+
+clearStickers:
+DELETE FROM sticker;
+
+insertPack:
+INSERT INTO sticker_pack(id, key, title, position, attribution, license_url, license_text)
+VALUES (:id, :key, :title, :position, :attribution, :licenseUrl, :licenseText);
+
+insertSticker:
+INSERT INTO sticker(id, pack_id, position, width, height, emoji, animated)
+VALUES (:id, :packId, :position, :width, :height, :emoji, :animated);
+
+-- The picker: packs in position order, stickers in position order within each.
+packsInOrder:
+SELECT id, key, title, attribution, license_url, license_text FROM sticker_pack ORDER BY position, id;
+
+stickersForPack:
+SELECT id, width, height, emoji, animated FROM sticker WHERE pack_id = :packId ORDER BY position, id;
+
+-- One sticker's dimensions, for the compose-time sidecar write.
+stickerById:
+SELECT id, width, height, emoji, animated FROM sticker WHERE id = :id;
+
+-- This device's own reference, written at compose time in the same transaction as the queue
+-- row — UNGATED on purpose, `insertOptionLocal`'s family: a pending message's rev is NULL and
+-- a rev gate compared with NULL never passes.
+insertRefLocal:
+INSERT INTO sticker_ref(message_local_id, sticker_id, width, height, emoji, animated)
+VALUES (:localId, :stickerId, :width, :height, :emoji, :animated);
+
+-- The rev-gated replace pair — `Card.sq`'s statements, one sidecar over.
+upsertRefIfCurrent:
+INSERT INTO sticker_ref(message_local_id, sticker_id, width, height, emoji, animated)
+SELECT :localId, :stickerId, :width, :height, :emoji, :animated
+WHERE (SELECT rev FROM message WHERE local_id = :localId) <= :rev
+ON CONFLICT(message_local_id) DO UPDATE SET
+    sticker_id = excluded.sticker_id, width = excluded.width, height = excluded.height,
+    emoji = excluded.emoji, animated = excluded.animated;
+
+deleteRefIfCurrent:
+DELETE FROM sticker_ref
+WHERE message_local_id = :localId
+  AND (SELECT rev FROM message WHERE local_id = :localId) <= :rev;
+
+-- The forward path reads the source bubble's own reference: direct, not through the catalog
+-- mirror, because a received sticker must forward even when this device never opened its pack
+-- in the picker.
+refByLocalId:
+SELECT * FROM sticker_ref WHERE message_local_id = :localId;
+
+-- The tombstone path — the standing server-or-local-id subquery.
+deleteRefForMessage:
+DELETE FROM sticker_ref
+WHERE message_local_id IN (SELECT local_id FROM message WHERE server_id = :id OR local_id = :id);

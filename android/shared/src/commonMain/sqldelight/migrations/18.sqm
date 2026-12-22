@@ -1,0 +1,2 @@
+ALTER TABLE user ADD COLUMN deleted INTEGER NOT NULL DEFAULT 0;
+UPDATE user SET deleted = 1 WHERE display_name = '';

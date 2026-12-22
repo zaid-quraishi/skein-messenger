@@ -1,0 +1,15 @@
+CREATE TABLE poll (
+    message_local_id TEXT    NOT NULL,
+    option_idx       INTEGER NOT NULL,
+    label            TEXT    NOT NULL,
+    multi            INTEGER NOT NULL DEFAULT 0,
+    closed           INTEGER NOT NULL DEFAULT 0,
+    PRIMARY KEY (message_local_id, option_idx)
+);
+
+CREATE TABLE poll_vote (
+    message_local_id TEXT    NOT NULL,
+    user_id          TEXT    NOT NULL,
+    option_idx       INTEGER NOT NULL,
+    PRIMARY KEY (message_local_id, user_id, option_idx)
+);

@@ -1,0 +1,49 @@
+-- The local half of search. Schema v5.
+CREATE VIRTUAL TABLE message_fts USING fts5(
+    body,
+    content = 'message',
+    content_rowid = 'rowid'
+);
+
+CREATE TRIGGER message_fts_ai AFTER INSERT ON message
+WHEN new.body IS NOT NULL AND new.deleted_at IS NULL
+BEGIN
+    INSERT INTO message_fts(rowid, body) VALUES (new.rowid, new.body);
+END;
+
+CREATE TRIGGER message_fts_ad AFTER DELETE ON message
+WHEN old.body IS NOT NULL
+BEGIN
+    INSERT INTO message_fts(message_fts, rowid, body) VALUES ('delete', old.rowid, old.body);
+END;
+
+CREATE TRIGGER message_fts_au AFTER UPDATE OF body, deleted_at ON message
+BEGIN
+    INSERT INTO message_fts(message_fts, rowid, body)
+    SELECT 'delete', old.rowid, old.body WHERE old.body IS NOT NULL;
+    INSERT INTO message_fts(rowid, body)
+    SELECT new.rowid, new.body WHERE new.body IS NOT NULL AND new.deleted_at IS NULL;
+END;
+
+-- SQLDelight invalidates Flows BY TABLE NAME, derived from the statement it executes. A write
+-- to `message` notifies queries registered on `message`; a trigger's write to `message_fts` is
+-- invisible to it. A search query reading `message_fts` alone would therefore never re-emit
+-- when a new message arrived — the local half of search frozen at whatever was in the store
+-- when the screen opened, forever, with no error and nothing in any log. Reading `message` is
+-- what registers this query against both tables.
+localSearch:
+SELECT m.local_id, m.server_id, m.conversation_id, m.sender_id, m.seq, m.body,
+       m.created_at, m.type
+FROM message_fts f
+JOIN message m ON m.rowid = f.rowid
+WHERE message_fts MATCH :match
+  AND m.deleted_at IS NULL
+  AND m.type <> 'system'
+  AND (m.seq IS NOT NULL OR m.scheduled_at IS NULL)
+  AND (:cid  IS NULL OR m.conversation_id = :cid)
+  AND (:from IS NULL OR m.sender_id       = :from)
+  AND (:after  IS NULL OR m.created_at >= :after)
+  AND (:before IS NULL OR m.created_at <  :before)
+  AND (:hasLink = 0 OR m.body LIKE '%http://%' OR m.body LIKE '%https://%')
+ORDER BY m.created_at DESC, m.seq DESC
+LIMIT :limit;

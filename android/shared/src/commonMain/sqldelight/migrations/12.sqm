@@ -1,0 +1,14 @@
+CREATE TABLE contact_card (
+    message_local_id TEXT NOT NULL PRIMARY KEY,
+    user_id          TEXT NOT NULL,
+    username         TEXT,
+    display_name     TEXT,
+    avatar_url       TEXT
+);
+
+CREATE TABLE location_card (
+    message_local_id TEXT NOT NULL PRIMARY KEY,
+    lat              REAL NOT NULL,
+    lng              REAL NOT NULL,
+    label            TEXT
+);

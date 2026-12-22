@@ -1,0 +1,6 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <color name="mark">#26355C</color>          <!-- Indigo -->
+    <color name="icon_background">#FAF7F2</color>  <!-- Linen -->
+    <color name="splash_background">#FAF7F2</color>
+</resources>

@@ -1,0 +1,6 @@
+ALTER TABLE conversation ADD COLUMN disappear_seconds INTEGER;
+
+CREATE TABLE expiry (
+    message_local_id TEXT    NOT NULL PRIMARY KEY,
+    expires_at       INTEGER NOT NULL
+);

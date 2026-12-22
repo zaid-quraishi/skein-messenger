@@ -1,0 +1,5 @@
+CREATE TABLE mention (
+    message_local_id TEXT NOT NULL,
+    user_id          TEXT NOT NULL,
+    PRIMARY KEY (message_local_id, user_id)
+);

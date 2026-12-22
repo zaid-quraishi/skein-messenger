@@ -1,0 +1,9 @@
+CREATE TABLE reaction (
+    message_local_id TEXT NOT NULL,
+    user_id          TEXT NOT NULL,
+    emoji            TEXT NOT NULL,
+    PRIMARY KEY (message_local_id, user_id)
+);
+
+CREATE INDEX message_parent
+    ON message(conversation_id, parent_message_id) WHERE parent_message_id IS NOT NULL;

@@ -1,0 +1,6 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <!-- Read by splash_mark_animated AND by windowSplashScreenAnimationDuration, so the
+         animation and what the platform is told about it cannot drift apart. -->
+    <integer name="splash_draw_ms">750</integer>
+</resources>

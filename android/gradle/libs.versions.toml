@@ -1,0 +1,192 @@
+# Single version catalog for the whole build.
+#
+# Pinning rationale: the Kotlin line is held at the newest stable release that the SQLDelight
+# and Compose Multiplatform Gradle plugins are themselves built against. A newer Kotlin than
+# the plugins were compiled for surfaces as NoSuchMethodError at configuration time, which is
+# a worse trade than a two-week-old compiler.
+
+[versions]
+agp = "8.13.2"
+kotlin = "2.3.21"
+composeMultiplatform = "1.11.1"
+sqldelight = "2.3.2"
+ktor = "3.5.2"
+coroutines = "1.11.0"
+serialization = "1.11.0"
+datetime = "0.8.0"
+navigationCompose = "2.9.2"
+# Held on the 2.9 line.
+lifecycleViewmodelCompose = "2.9.6"
+
+# The one image-loading dependency, admitted on the test `MediaPlatform.image()`'s own
+# rejection note wrote: avatars and link-preview images are remote, scrolling, and have no
+# local file for a disk cache to duplicate.
+#
+# Pinned at 3.4.0 and NOT at the newer 3.5.0, by the header rule above rather than by
+# preference: 3.5.0's published module metadata requires `kotlin-stdlib 2.4.0`, a newer Kotlin
+# than the 2.3.21 compiler this build pins, which is exactly the shape the header describes.
+coil = "3.4.0"
+
+# Android SDK levels
+androidCompileSdk = "36"
+androidMinSdk = "24"
+androidTargetSdk = "36"
+
+# :androidApp only — none of these may be reachable from :shared
+googleServices = "4.5.0"
+firebaseBom = "34.17.0"
+work = "2.11.2"
+splashscreen = "1.2.0"
+activityCompose = "1.12.4"
+# Chat lock. 1.4.0 is the first line whose `BiometricPrompt` takes a plain ComponentActivity —
+# MainActivity is not a FragmentActivity and is not becoming one for a lock screen.
+# androidx.biometric has had no stable release since 1.1.0 (2021), and 1.1.0 crashes when
+# BIOMETRIC_WEAK is combined with DEVICE_CREDENTIAL on API 28-29 — a combination this product
+# needs, because a phone with a PIN and no fingerprint must still be able to lock a chat.
+biometric = "1.4.0-alpha04"
+fragment = "1.8.9"
+streamWebrtc = "1.3.10"
+lifecycleProcess = "2.9.4"
+androidxSqliteBundled = "0.4.0"
+# Play In-App Updates (Stage U). Admitted because it is the ONLY way to update a Play install
+# from inside the app: Play will not let anything else install over an artefact it signed, so
+# the direct-download path this product also ships simply does not apply to that half of the
+# users. It stays in :androidApp — Platform.kt states the rule and the ZXing encoder is the
+# precedent — so the GMS graph never reaches :shared or the JVM target.
+playAppUpdate = "2.1.0"
+
+# The one scanning dependency, admitted on the argument Coil was admitted with — a named test
+# the alternative fails rather than a preference.
+#
+# The test is the manifest. The GMS-delivered code scanner runs the camera in Play Services'
+# OWN process and hands back a result, so the app declares no camera permission, writes no
+# preview surface and runs no runtime-permission flow.
+playServicesCodeScanner = "16.1.0"
+
+# The one QR-GENERATING dependency, admitted on the same "a named test the alternative fails"
+# terms as the two above.
+#
+# The scanner's note explains why ZXing was refused for READING a code: an in-process camera
+# means `CAMERA` in the manifest, a runtime grant, a denial path and a preview lifecycle.
+#
+# 3.5.3 is the newest release of the line and the last built for Java 7 bytecode; the header's
+# Kotlin-line rule does not bind it, for `playServicesCodeScanner`'s reason — the artifact is
+# plain Java and declares no kotlin-stdlib, so there is no newer stdlib for this build's
+# 2.3.21 compiler to meet.
+zxing = "3.5.3"
+
+# The platform emoji picker: emoji2's `EmojiPickerView` — categories, recents, skin tones, and
+# glyphs that match the device's emoji font, which a hand-built grid would not. 1.7.0 is the
+# newest stable; its AAR metadata asks `minCompileSdk=34` and AGP 8.1.1, so it builds at this
+# project's compileSdk 36 and AGP 8.13. It declares kotlin-stdlib 2.1.20, older than this
+# build's 2.3.21 compiler, so the header's Kotlin-line rule is met.
+emoji2Emojipicker = "1.7.0"
+
+# tooling
+spotless = "8.9.0"
+ktlint = "1.8.0"
+detekt = "1.23.8"
+baselineprofile = "1.4.1"
+junit = "4.13.2"
+androidxTestJunit = "1.3.0"
+espresso = "3.7.0"
+uiautomator = "2.4.0"
+benchmarkMacro = "1.4.1"
+
+# Kept off the compileSdk/AGP line above: these are test-only and have no bearing on what
+# ships.
+kotestProperty = "6.2.3"
+turbine = "1.2.1"
+robolectric = "4.16.1"
+
+[libraries]
+# --- SQLDelight -------------------------------------------------
+sqldelight-runtime = { module = "app.cash.sqldelight:runtime", version.ref = "sqldelight" }
+sqldelight-coroutines = { module = "app.cash.sqldelight:coroutines-extensions", version.ref = "sqldelight" }
+sqldelight-driver-android = { module = "app.cash.sqldelight:android-driver", version.ref = "sqldelight" }
+sqldelight-driver-jdbc = { module = "app.cash.sqldelight:sqlite-driver", version.ref = "sqldelight" }
+sqldelight-dialect-sqlite = { module = "app.cash.sqldelight:sqlite-3-38-dialect", version.ref = "sqldelight" }
+# Bundled modern SQLite behind SupportSQLiteOpenHelper.Factory — the design's named fallback
+# for "bundle SQLite, do not use the OEM system library". At minSdk 24 the framework SQLite
+# predates UPSERT, which the merge model needs.
+sqlite-android-bundled = { module = "com.osmerion.sqlite.android:sqlite-android", version.ref = "androidxSqliteBundled" }
+
+# --- Ktor -------------------------------------------------------
+ktor-client-core = { module = "io.ktor:ktor-client-core", version.ref = "ktor" }
+ktor-client-content-negotiation = { module = "io.ktor:ktor-client-content-negotiation", version.ref = "ktor" }
+ktor-client-websockets = { module = "io.ktor:ktor-client-websockets", version.ref = "ktor" }
+ktor-serialization-json = { module = "io.ktor:ktor-serialization-kotlinx-json", version.ref = "ktor" }
+ktor-client-okhttp = { module = "io.ktor:ktor-client-okhttp", version.ref = "ktor" }
+ktor-client-cio = { module = "io.ktor:ktor-client-cio", version.ref = "ktor" }
+ktor-client-mock = { module = "io.ktor:ktor-client-mock", version.ref = "ktor" }
+
+# --- kotlinx ---------------------------------------------------------------
+kotlinx-coroutines-core = { module = "org.jetbrains.kotlinx:kotlinx-coroutines-core", version.ref = "coroutines" }
+kotlinx-coroutines-test = { module = "org.jetbrains.kotlinx:kotlinx-coroutines-test", version.ref = "coroutines" }
+kotlinx-serialization-json = { module = "org.jetbrains.kotlinx:kotlinx-serialization-json", version.ref = "serialization" }
+kotlinx-datetime = { module = "org.jetbrains.kotlinx:kotlinx-datetime", version.ref = "datetime" }
+
+# --- Compose Multiplatform navigation / lifecycle --------------------------
+navigation-compose = { module = "org.jetbrains.androidx.navigation:navigation-compose", version.ref = "navigationCompose" }
+lifecycle-viewmodel-compose = { module = "org.jetbrains.androidx.lifecycle:lifecycle-viewmodel-compose", version.ref = "lifecycleViewmodelCompose" }
+
+stream-webrtc-android = { module = "io.getstream:stream-webrtc-android", version.ref = "streamWebrtc" }
+
+# --- Coil 3 -----------------------------------------------------
+# `coil-network-ktor3` and NOT the OkHttp fetcher, deliberately: the Ktor fetcher is what lets
+# the ImageLoader be built over the application's EXISTING authenticated HttpClient, so avatar
+# requests carry the session bearer token with no second auth path and no token plumbed into a
+# second networking stack. See `skeinImageLoader` in `Screens.kt`.
+coil-compose = { module = "io.coil-kt.coil3:coil-compose", version.ref = "coil" }
+coil-network-ktor3 = { module = "io.coil-kt.coil3:coil-network-ktor3", version.ref = "coil" }
+# GIF and animated WebP playback (`AnimatedImageDecoder` on API 28+, `GifDecoder` below),
+# found through Coil's own service loader — `skeinImageLoader` adds only the Ktor fetcher and
+# never disables it. `:androidApp` only: the JVM/desktop target has no coil-gif, so there Coil
+# draws frame 0, which is all the JVM test suite needs.
+coil-gif = { module = "io.coil-kt.coil3:coil-gif", version.ref = "coil" }
+
+# --- :androidApp -----------------------------------------------------------
+firebase-bom = { module = "com.google.firebase:firebase-bom", version.ref = "firebaseBom" }
+firebase-messaging = { module = "com.google.firebase:firebase-messaging" }
+androidx-work = { module = "androidx.work:work-runtime-ktx", version.ref = "work" }
+play-app-update = { module = "com.google.android.play:app-update", version.ref = "playAppUpdate" }
+androidx-splashscreen = { module = "androidx.core:core-splashscreen", version.ref = "splashscreen" }
+androidx-activity-compose = { module = "androidx.activity:activity-compose", version.ref = "activityCompose" }
+androidx-biometric = { module = "androidx.biometric:biometric", version.ref = "biometric" }
+androidx-fragment = { module = "androidx.fragment:fragment", version.ref = "fragment" }
+androidx-lifecycle-process = { module = "androidx.lifecycle:lifecycle-process", version.ref = "lifecycleProcess" }
+androidx-lifecycle-runtime-ktx = { module = "androidx.lifecycle:lifecycle-runtime-ktx", version.ref = "lifecycleProcess" }
+# The GMS code scanner. Admission argument and pinning rationale at `playServicesCodeScanner`
+# above; the one line that matters here is that it is declared in THIS block and not in any
+# block `:shared` can see.
+play-services-code-scanner = { module = "com.google.android.gms:play-services-code-scanner", version.ref = "playServicesCodeScanner" }
+# The QR encoder. Admission argument at `zxing` above; declared here, in the block `:shared`
+# cannot see, for the same reason as the scanner directly above it.
+zxing-core = { module = "com.google.zxing:core", version.ref = "zxing" }
+# The emoji picker. Admission note at `emoji2Emojipicker` above.
+androidx-emoji2-emojipicker = { module = "androidx.emoji2:emoji2-emojipicker", version.ref = "emoji2Emojipicker" }
+
+# --- test ------------------------------------------------------------------
+junit = { module = "junit:junit", version.ref = "junit" }
+androidx-test-junit = { module = "androidx.test.ext:junit", version.ref = "androidxTestJunit" }
+androidx-test-espresso-core = { module = "androidx.test.espresso:espresso-core", version.ref = "espresso" }
+androidx-uiautomator = { module = "androidx.test.uiautomator:uiautomator", version.ref = "uiautomator" }
+androidx-benchmark-macro-junit4 = { module = "androidx.benchmark:benchmark-macro-junit4", version.ref = "benchmarkMacro" }
+kotest-property = { module = "io.kotest:kotest-property", version.ref = "kotestProperty" }
+turbine = { module = "app.cash.turbine:turbine", version.ref = "turbine" }
+robolectric = { module = "org.robolectric:robolectric", version.ref = "robolectric" }
+
+[plugins]
+android-application = { id = "com.android.application", version.ref = "agp" }
+android-library = { id = "com.android.library", version.ref = "agp" }
+android-test = { id = "com.android.test", version.ref = "agp" }
+kotlin-multiplatform = { id = "org.jetbrains.kotlin.multiplatform", version.ref = "kotlin" }
+kotlin-serialization = { id = "org.jetbrains.kotlin.plugin.serialization", version.ref = "kotlin" }
+kotlin-android = { id = "org.jetbrains.kotlin.android", version.ref = "kotlin" }
+compose-compiler = { id = "org.jetbrains.kotlin.plugin.compose", version.ref = "kotlin" }
+compose-multiplatform = { id = "org.jetbrains.compose", version.ref = "composeMultiplatform" }
+sqldelight = { id = "app.cash.sqldelight", version.ref = "sqldelight" }
+google-services = { id = "com.google.gms.google-services", version.ref = "googleServices" }
+spotless = { id = "com.diffplug.spotless", version.ref = "spotless" }
+detekt = { id = "io.gitlab.arturbosch.detekt", version.ref = "detekt" }
+baselineprofile = { id = "androidx.baselineprofile", version.ref = "baselineprofile" }

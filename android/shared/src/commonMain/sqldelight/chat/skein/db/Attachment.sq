@@ -1,0 +1,135 @@
+-- The local mirror of the server's `attachments` row, plus the two paths that say whether this
+-- device is holding the bytes.
+CREATE TABLE attachment (
+    local_id    TEXT    NOT NULL PRIMARY KEY,   -- = message.local_id, 1:1 in this phase
+    server_id   TEXT,                           -- NULL until the upload is acked
+    kind        TEXT    NOT NULL,               -- 'image' | 'video' | 'document' | 'voice'
+    mime        TEXT    NOT NULL,
+    size        INTEGER NOT NULL,
+    width       INTEGER,
+    height      INTEGER,
+    duration_ms INTEGER,
+    blurhash    TEXT,
+    evicted     INTEGER NOT NULL DEFAULT 0,
+    local_path  TEXT,                           -- original on disk, NULL ⇒ not held
+    thumb_path  TEXT,                           -- thumbnail on disk, NULL ⇒ not held
+    filename    TEXT,                           -- the sender's own label, sanitised server-side
+    -- v19. Plain INTEGER 0/1, `evicted`'s own shape, not a SQLDelight `AS BOOLEAN` column —
+    -- every reader already compares `== 1L`.
+    animated    INTEGER NOT NULL DEFAULT 0,     -- a GIF, or a WebP with the VP8X animation bit
+    borderless  INTEGER NOT NULL DEFAULT 0      -- the frameless hint — a layout fact
+);
+
+-- Partial, so the many not-yet-uploaded rows (server_id IS NULL) coexist, exactly as
+-- `message_server_id` does for pending messages.
+CREATE UNIQUE INDEX attachment_server_id ON attachment(server_id) WHERE server_id IS NOT NULL;
+
+-- Compose time: kind/mime/size and the client's own hints are known, the file is already
+-- staged on disk, and no server id exists yet. Runs inside `sendMedia`'s single transaction,
+-- beside the pending `message` row and the two outbox rows.
+insertLocal:
+INSERT INTO attachment(local_id, server_id, kind, mime, size, width, height, duration_ms,
+                       blurhash, evicted, local_path, thumb_path, animated, borderless)
+VALUES (:localId, NULL, :kind, :mime, :size, :width, :height, :durationMs,
+        :blurhash, 0, :localPath, :thumbPath, :animated, :borderless);
+
+-- The `att.upload` acknowledgement. It writes `server_id` and the server's authoritative
+-- `kind`, `mime`, `size`, `width`, `height`, `duration_ms` and `blurhash`, overwriting the
+-- client's own: the server re-encodes the original (orient, bound to 2048, re-encode at quality
+-- 82) and derives the kind from the bytes rather than the declaration, so its numbers — not
+-- this device's pre-upload guesses — are what every recipient sees. A sender rendering its own
+-- copy from stale dimensions is a sender whose bubble reflows the moment the same row arrives
+-- back through sync.
+applyUploadResult:
+UPDATE attachment
+SET server_id   = :serverId,
+    kind        = :kind,
+    mime        = :mime,
+    size        = :size,
+    width       = :width,
+    height      = :height,
+    duration_ms = :durationMs,
+    blurhash    = :blurhash,
+    filename    = :filename,
+    evicted     = MAX(evicted, :evicted),
+    animated    = :animated,
+    borderless  = :borderless
+WHERE local_id = :localId;
+
+-- The inbound merge rule, used identically by all three paths: the sync batch's transaction,
+-- the socket applier's, and `applyAck`'s. One statement, one rule.
+upsertFromServer:
+INSERT INTO attachment(local_id, server_id, kind, mime, size, width, height, duration_ms,
+                       blurhash, filename, evicted, local_path, thumb_path, animated, borderless)
+VALUES (:localId, :serverId, :kind, :mime, :size, :width, :height, :durationMs,
+        :blurhash, :filename, :evicted, NULL, NULL, :animated, :borderless)
+ON CONFLICT(local_id) DO UPDATE SET
+    server_id   = COALESCE(excluded.server_id, attachment.server_id),
+    kind        = excluded.kind,
+    mime        = excluded.mime,
+    size        = excluded.size,
+    width       = excluded.width,
+    height      = excluded.height,
+    duration_ms = excluded.duration_ms,
+    blurhash    = COALESCE(excluded.blurhash, attachment.blurhash),
+    filename    = excluded.filename,
+    evicted     = MAX(attachment.evicted, excluded.evicted),
+    animated    = excluded.animated,
+    borderless  = excluded.borderless;
+
+-- Monotonic for the same reason. Called by the downloader when the server answers `410
+-- attachment_evicted`, which is the one place this device learns of an eviction without a
+-- message row arriving to carry it.
+setEvicted:
+UPDATE attachment SET evicted = MAX(evicted, 1) WHERE local_id = :localId;
+
+setLocalPath:
+UPDATE attachment SET local_path = :localPath WHERE local_id = :localId;
+
+setThumbPath:
+UPDATE attachment SET thumb_path = :thumbPath WHERE local_id = :localId;
+
+-- Every path this device believes it is holding, for the staged-file boot sweep. See
+-- `AttachmentRepository.sweepStagedFiles` for why the sweep asks the store which files are
+-- claimed rather than parsing `client_id`s out of filenames.
+claimedPaths:
+SELECT local_path, thumb_path FROM attachment WHERE local_path IS NOT NULL OR thumb_path IS NOT NULL;
+
+-- Called when the acknowledged original has been moved out of `filesDir/outbox` and into the
+-- reclaimable cache, so the two paths change together and the row can never name one file in
+-- each directory.
+setPaths:
+UPDATE attachment SET local_path = :localPath, thumb_path = :thumbPath WHERE local_id = :localId;
+
+byLocalId:
+SELECT * FROM attachment WHERE local_id = :localId;
+
+markerForMessage:
+SELECT a.kind, a.animated
+FROM attachment a JOIN message m ON m.local_id = a.local_id
+WHERE m.server_id = :messageId OR m.local_id = :messageId
+LIMIT 1;
+
+byServerId:
+SELECT * FROM attachment WHERE server_id = :serverId;
+
+-- Discarding a never-acknowledged media message, alongside `message.deleteLocal` and in the
+-- same transaction. The row has to go so the boot sweep can reclaim its staged bytes.
+deleteLocal:
+DELETE FROM attachment WHERE local_id = :localId;
+
+conversationGallery:
+SELECT a.local_id, a.server_id, a.kind, a.mime, a.size, a.width, a.height, a.duration_ms,
+       a.blurhash, a.evicted, a.local_path, a.thumb_path, a.filename, a.animated, a.borderless,
+       COALESCE(m.seq, 9223372036854775807) AS sort_seq
+FROM message m
+JOIN attachment a ON a.local_id = m.local_id
+WHERE m.conversation_id = :cid
+  AND a.kind IN :kinds
+  AND m.deleted_at IS NULL
+  AND (m.seq IS NOT NULL OR m.scheduled_at IS NULL)
+  AND (:beforeSeq IS NULL
+       OR COALESCE(m.seq, 9223372036854775807) < :beforeSeq
+       OR (COALESCE(m.seq, 9223372036854775807) = :beforeSeq AND (:beforeId IS NULL OR m.local_id < :beforeId)))
+ORDER BY COALESCE(m.seq, 9223372036854775807) DESC, m.local_id DESC
+LIMIT :limit;

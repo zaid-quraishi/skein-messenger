@@ -1,0 +1,26 @@
+-- The local mirror of the server's `folders` row. Schema v6.
+--
+-- Three columns, and the server's four minus one. The server's row is `(id, user_id, name,
+-- position)`; this table drops `user_id` and keeps the rest.
+CREATE TABLE folder (
+    id       TEXT    NOT NULL PRIMARY KEY,
+    name     TEXT    NOT NULL,
+    position INTEGER NOT NULL DEFAULT 0
+);
+
+-- The delta's `folders` array is COMPLETE on every page, and completeness is what makes a
+-- whole-table replace legal: there is no `removed_folders` key, and a folder deleted on another
+-- device disappears because it is not in the next array. So the apply is `replaceFoldersDelete`
+-- then one `insertFolder` per wire entry, inside the transaction `applyDelta` already opens —
+-- no deletion tracking, no per-row diff, and idempotent, so applying the same response twice
+-- rewrites the same ≤20 rows.
+replaceFoldersDelete:
+DELETE FROM folder;
+
+insertFolder:
+INSERT INTO folder(id, name, position) VALUES (:id, :name, :position);
+
+-- The tab strip's order, `(position, id)`, matching the server's `folders_user_idx (user_id,
+-- position, id)` and its reorder statement's own `ORDER BY` character for character.
+foldersInOrder:
+SELECT * FROM folder ORDER BY position ASC, id ASC;

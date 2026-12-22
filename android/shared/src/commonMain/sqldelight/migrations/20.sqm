@@ -1,0 +1,15 @@
+ALTER TABLE conversation ADD COLUMN marked_unread INTEGER NOT NULL DEFAULT 0;
+
+-- Unread is now `last_seq - local_read_seq`. A v20 device counted it from my own participant
+-- row instead and left `local_read_seq` behind (after a sign-in it sat at 0).
+UPDATE conversation
+SET local_read_seq = MAX(local_read_seq, COALESCE((
+        SELECT p.last_read_seq FROM participant p
+        WHERE p.conversation_id = conversation.id
+          AND p.user_id = COALESCE(
+                (SELECT value FROM sync_state WHERE key = 'user_id'),
+                (SELECT value FROM sync_state WHERE key = 'store_owner_id')
+              )
+    ), 0));
+
+DELETE FROM sync_state WHERE key = 'conversations_since';

@@ -1,0 +1,13 @@
+<?xml version="1.0" ?>
+<SmellBaseline>
+  <ManuallySuppressedIssues/>
+  <CurrentIssues>
+    <ID>CyclomaticComplexMethod:SkeinSocket.kt$internal fun decodeFrame(pusherEvent: String, d: JsonObject, cid: String?): SocketEvent?</ID>
+    <ID>LargeClass:MessageRepository.kt$MessageRepository</ID>
+    <ID>LargeClass:ViewModels.kt$ConversationViewModel : ViewModel</ID>
+    <ID>LoopWithTooManyJumpStatements:Sender.kt$Sender$while</ID>
+    <ID>LoopWithTooManyJumpStatements:SkeinSocket.kt$SkeinSocket$while</ID>
+    <ID>LoopWithTooManyJumpStatements:SyncEngine.kt$SyncEngine$while</ID>
+    <ID>MatchingDeclarationName:SkeinHttp.kt$SkeinEndpoints</ID>
+  </CurrentIssues>
+</SmellBaseline>

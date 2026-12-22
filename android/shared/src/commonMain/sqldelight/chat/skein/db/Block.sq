@@ -1,0 +1,29 @@
+-- The local mirror of the caller's own `blocks` rows. Schema v8.
+CREATE TABLE block (
+    user_id    TEXT    NOT NULL PRIMARY KEY,   -- = the BLOCKED user's id; the blocker is always this device's user
+    created_at INTEGER NOT NULL
+);
+
+-- Set, not toggle — the server's own anti-toggle argument reaching the mirror: a client
+-- retrying after an uncertain response must not be able to invert the user's intent, which for
+-- a safety control is the worst available failure. Used both by the user's own action and by
+-- the reconcile from `GET /blocks`.
+upsertBlock:
+INSERT INTO block(user_id, created_at) VALUES (:userId, :createdAt)
+ON CONFLICT(user_id) DO UPDATE SET created_at = excluded.created_at;
+
+-- Clear, not toggle, and idempotent for the same reason: zero rows is the end state the caller
+-- asked for, not an error.
+deleteBlock:
+DELETE FROM block WHERE user_id = :userId;
+
+isBlocked:
+SELECT EXISTS(SELECT 1 FROM block WHERE user_id = :userId) AS blocked;
+
+-- Settings > Privacy, rendered offline from one query rather than a request per entry — the
+-- shape `GET /blocks` itself takes, which wraps the list with the user records it names.
+allBlocks:
+SELECT b.user_id, b.created_at, u.display_name, u.avatar_url, COALESCE(u.deleted, 0) AS deleted
+FROM block b
+LEFT JOIN user u ON u.id = b.user_id
+ORDER BY b.created_at DESC, b.user_id;
